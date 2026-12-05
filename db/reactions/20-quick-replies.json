@@ -1,0 +1,25 @@
+{"title": "Quick replies (only when said alone)", "icon": "⚡", "short": true,
+  "reactions": [
+    {"id": "yes", "caption": "YES!", "emoji": "✅", "gif": "", "chat": "", "keywords": ["yes", "yeah", "yep", "yup", "yess", "exactly", "correct", "absolutely", "bet"], "examples": []},
+    {"id": "no", "caption": "NO.", "emoji": "❌", "gif": "", "chat": "", "keywords": ["no", "nah", "negative", "wrong", "no no"], "examples": []},
+    {"id": "ok", "caption": "OK", "emoji": "👌", "gif": "", "chat": "", "keywords": ["okay", "ok", "alright", "sure", "fine", "all right", "okie"], "examples": []},
+    {"id": "wait", "caption": "WAIT…", "emoji": "✋", "gif": "", "chat": "", "keywords": ["wait", "wait wait", "hold on", "hold up", "stop", "pause", "one moment"], "examples": []},
+    {"id": "what", "caption": "WHAT?!", "emoji": "❓", "gif": "", "chat": "", "keywords": ["what", "huh", "excuse me", "say what", "what the", "pardon"], "examples": []},
+    {"id": "why", "caption": "WHY?!", "emoji": "🤷", "gif": "", "chat": "", "keywords": ["why", "but why", "why me", "how", "how even"], "examples": []},
+    {"id": "hi", "caption": "HI!", "emoji": "👋", "gif": "", "chat": "", "keywords": ["hi", "hey", "yo", "sup", "hiya", "heyo", "what's up"], "examples": []},
+    {"id": "thanks", "caption": "THANK YOU!", "emoji": "🙏", "gif": "", "chat": "", "keywords": ["thanks", "thank you", "thx", "ty", "tysm"], "examples": []},
+    {"id": "nice", "caption": "NICE!", "emoji": "👍", "gif": "", "chat": "", "keywords": ["nice", "noice", "sweet", "awesome", "great", "perfect", "beautiful"], "examples": []},
+    {"id": "damn", "caption": "DAMN", "emoji": "😮", "gif": "", "chat": "", "keywords": ["damn", "dang", "dayum", "daaamn", "darn"], "examples": []},
+    {"id": "ooh", "caption": "OOOH", "emoji": "😮", "gif": "", "chat": "", "keywords": ["ooh", "oooh", "ohh", "aah", "ohhh"], "examples": []},
+    {"id": "yikes", "caption": "YIKES", "emoji": "😬", "gif": "", "chat": "", "keywords": ["yikes", "oof", "ouch", "ow", "eek"], "examples": []},
+    {"id": "lets-see", "caption": "LET'S SEE…", "emoji": "👀", "gif": "", "chat": "", "keywords": ["let's see", "we'll see", "let's find out", "let's try"], "examples": []},
+    {"id": "ready", "caption": "READY?", "emoji": "🏁", "gif": "", "chat": "", "keywords": ["ready", "i'm ready", "are you ready", "let's do this", "here we go", "go go go"], "examples": []},
+    {"id": "good-night", "caption": "GOOD NIGHT", "emoji": "🌙", "gif": "", "chat": "", "keywords": ["gn", "good night", "night night", "nighty night", "sweet dreams"], "examples": []},
+    {"id": "bye", "caption": "BYE!", "emoji": "👋", "gif": "", "chat": "", "keywords": ["bye", "bye bye", "cya", "see ya", "later", "peace", "peace out"], "examples": []},
+    {"id": "please", "caption": "PLEASE 🥺", "emoji": "🥺", "gif": "", "chat": "", "keywords": ["please", "pretty please", "pls", "plz", "i'm begging"], "examples": []},
+    {"id": "help", "caption": "HELP!", "emoji": "🆘", "gif": "", "chat": "", "keywords": ["help", "help me", "help help"], "examples": []},
+    {"id": "true", "caption": "TRUE", "emoji": "💯", "gif": "", "chat": "", "keywords": ["true", "true true", "real", "so real", "valid"], "examples": []},
+    {"id": "same", "caption": "SAME", "emoji": "🙋", "gif": "", "chat": "", "keywords": ["same", "same here", "me too", "mood", "relatable"], "examples": []},
+    {"id": "phew", "caption": "PHEW", "emoji": "😮‍💨", "gif": "", "chat": "", "keywords": ["phew", "close one", "that was close", "made it", "thank god", "finally"], "examples": []}
+  ]
+}

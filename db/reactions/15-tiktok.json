@@ -1,0 +1,16 @@
+{"title": "TikTok LIVE", "platform": "tiktok", "platformName": "TikTok", "icon": "🎵",
+  "reactions": [
+    {"id": "gift", "caption": "THANK YOU FOR THE GIFT", "emoji": "🎁", "gif": "", "chat": "", "keywords": ["thanks for the gift", "thank you for the gift", "send a gift", "send gifts", "gifted me", "thanks for the gifts"], "examples": ["thank you so much for that gift"]},
+    {"id": "rose", "caption": "🌹 ROSE", "emoji": "🌹", "gif": "", "chat": "", "keywords": ["thanks for the rose", "send a rose", "sent a rose", "roses"], "examples": ["thank you for the rose"]},
+    {"id": "big-gift", "caption": "BIG GIFT!", "emoji": "🦁", "gif": "", "chat": "WOOOW 🦁", "keywords": ["thanks for the lion", "sent a lion", "tiktok universe", "sent a universe", "thanks for the galaxy", "sent a galaxy", "interstellar"], "examples": ["someone just sent a lion i can't believe it"]},
+    {"id": "tap-tap", "caption": "TAP TAP TAP", "emoji": "❤️", "gif": "", "chat": "TAP THE SCREEN ❤️❤️❤️", "keywords": ["tap the screen", "tap tap", "screen taps", "like the live", "tap for likes", "tap tap tap"], "examples": ["keep tapping the screen let's get those likes up"]},
+    {"id": "battle", "caption": "LIVE BATTLE", "emoji": "⚔️", "gif": "", "chat": "HELP ME WIN ⚔️", "keywords": ["pk battle", "tiktok battle", "in a battle", "live battle", "win the battle", "battle time", "live match", "boost me"], "examples": ["we're in a battle right now help me win"]},
+    {"id": "share-live", "caption": "SHARE THE LIVE", "emoji": "📤", "gif": "", "chat": "SHARE 📤", "keywords": ["share the live", "share this live", "share my live", "repost the live"], "examples": ["share the live with your friends please"]},
+    {"id": "fyp", "caption": "FOR YOU PAGE", "emoji": "📲", "gif": "", "chat": "", "keywords": ["fyp", "for you page", "on the for you", "for you feed"], "examples": ["everyone coming from the for you page welcome"]},
+    {"id": "fan-club", "caption": "JOIN THE FAN CLUB", "emoji": "🛡️", "gif": "", "chat": "JOIN THE TEAM 🛡️", "keywords": ["join my team", "fan club", "team badge", "join the fan club", "team members"], "examples": ["join the team to get your badge next to your name"]},
+    {"id": "coins", "caption": "COINS & DIAMONDS", "emoji": "🪙", "gif": "", "chat": "", "keywords": ["tiktok coins", "send coins", "buy coins", "tiktok diamonds"], "examples": ["you can buy coins to send gifts"]},
+    {"id": "guest", "caption": "GUEST ON LIVE", "emoji": "👥", "gif": "", "chat": "", "keywords": ["multi guest", "co host", "cohost", "request to join", "join the live", "guest box", "on the guest"], "examples": ["send a request if you want to join me on live"]},
+    {"id": "treasure-box", "caption": "TREASURE BOX", "emoji": "🧰", "gif": "", "chat": "", "keywords": ["treasure box", "treasure chest", "open the box"], "examples": ["the treasure box is opening in a minute"]},
+    {"id": "gift-goal", "caption": "GIFT GOAL", "emoji": "🎯", "gif": "", "chat": "", "keywords": ["gift goal", "live goal", "goal bar"], "examples": ["we're almost at the live goal"]}
+  ]
+}

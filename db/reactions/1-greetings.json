@@ -1,0 +1,24 @@
+{
+  "title": "Greetings & stream flow",
+  "icon": "👋",
+  "reactions": [
+    { "id": "welcome", "caption": "WELCOME!", "emoji": "👋", "gif": "",
+      "keywords": ["welcome to the stream", "hello everyone", "hi everyone", "hey everyone", "what's up everyone", "hello chat", "hey chat", "hi chat", "good morning chat", "good evening chat", "welcome back"],
+      "examples": ["hey guys welcome back to the stream", "good to see all of you here today", "glad you could join us"] },
+    { "id": "live", "caption": "WE'RE LIVE", "emoji": "🔴", "gif": "",
+      "keywords": ["we are live", "we're live", "going live", "stream is starting", "stream starting"],
+      "examples": ["the stream has started", "okay we are on air now"] },
+    { "id": "brb", "caption": "BRB", "emoji": "⏳", "gif": "",
+      "keywords": ["be right back", "brb", "give me a minute", "one sec", "one second"],
+      "examples": ["i'll be back in a moment", "wait let me grab something real quick"] },
+    { "id": "back", "caption": "I'M BACK", "emoji": "🙌", "gif": "",
+      "keywords": ["i'm back", "i am back", "and we're back", "we are back"],
+      "examples": ["sorry about that i have returned", "okay i am here again"] },
+    { "id": "goodbye", "caption": "SEE YOU NEXT TIME", "emoji": "👋", "gif": "",
+      "keywords": ["goodbye everyone", "bye everyone", "bye guys", "see you next time", "see you tomorrow", "that's it for today", "end the stream", "ending the stream", "good night chat"],
+      "examples": ["thanks for watching i'm going to end the stream now", "that's all for today see you soon"] },
+    { "id": "thanks", "caption": "THANK YOU!", "emoji": "🙏", "gif": "",
+      "keywords": ["thank you so much", "thanks so much", "thank you guys", "thank you everyone", "appreciate you", "appreciate it"],
+      "examples": ["i really appreciate all of your support", "you guys are amazing thanks a lot"] }
+  ]
+}

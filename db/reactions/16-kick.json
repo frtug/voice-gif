@@ -1,0 +1,7 @@
+{"title": "Kick", "platform": "kick", "platformName": "Kick", "icon": "🟩",
+  "reactions": [
+    {"id": "kicks", "caption": "THANKS FOR THE KICKS", "emoji": "💚", "gif": "", "chat": "", "keywords": ["kicks", "thanks for the kicks", "thank you for the kicks", "sent kicks"], "examples": ["thank you for the kicks bro"]},
+    {"id": "kick-sub", "caption": "KICK SUB", "emoji": "🟩", "gif": "", "chat": "", "keywords": ["subbed on kick", "kick sub", "kick subs", "sub on kick"], "examples": ["thanks for subscribing on kick"]},
+    {"id": "kick-host", "caption": "HOSTED", "emoji": "📡", "gif": "", "chat": "", "keywords": ["thanks for the host", "hosted us", "we got hosted", "host us"], "examples": ["thanks for the host welcome everyone coming in"]}
+  ]
+}

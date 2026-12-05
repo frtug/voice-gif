@@ -1,0 +1,14 @@
+{"title": "YouTube", "platform": "youtube", "platformName": "YouTube", "icon": "▶️",
+  "reactions": [
+    {"id": "super-chat", "caption": "SUPER CHAT!", "emoji": "💵", "gif": "", "chat": "THANK YOU 💵", "keywords": ["super chat", "superchat", "thanks for the super chat", "thank you for the super chat", "super chats"], "examples": ["someone just sent a super chat with a message"]},
+    {"id": "super-sticker", "caption": "SUPER STICKER", "emoji": "🏷️", "gif": "", "chat": "", "keywords": ["super sticker", "thanks for the sticker", "sent a sticker"], "examples": ["love that sticker you just sent"]},
+    {"id": "super-thanks", "caption": "SUPER THANKS", "emoji": "💙", "gif": "", "chat": "", "keywords": ["super thanks", "thanks for the super thanks"], "examples": ["thank you for the super thanks on the video"]},
+    {"id": "members", "caption": "NEW MEMBER", "emoji": "🟢", "gif": "", "chat": "HIT JOIN FOR PERKS 🟢", "keywords": ["membership", "new member", "become a member", "join button", "members only", "gifted membership", "gifted memberships", "thanks for joining"], "examples": ["welcome to the channel membership you get the badges now"]},
+    {"id": "like-goal", "caption": "LIKE GOAL 👍", "emoji": "🎯", "gif": "", "chat": "SMASH LIKE 👍", "keywords": ["like goal", "hit the like goal", "likes goal", "how many likes"], "examples": ["if we get to a thousand likes i'll do the challenge"]},
+    {"id": "premiere", "caption": "PREMIERE", "emoji": "🎬", "gif": "", "chat": "", "keywords": ["premiere", "premiering", "the premiere"], "examples": ["the new video premieres tonight"]},
+    {"id": "shorts", "caption": "YOUTUBE SHORTS", "emoji": "📱", "gif": "", "chat": "", "keywords": ["youtube shorts", "my shorts", "watch my shorts", "new short"], "examples": ["i posted a clip of that as a short"]},
+    {"id": "pinned", "caption": "PINNED 📌", "emoji": "📌", "gif": "", "chat": "", "keywords": ["pin your comment", "pinned comment", "pinned your comment", "hearted your comment", "heart your comment"], "examples": ["i'll pin that comment so everyone sees it"]},
+    {"id": "dislike", "caption": "DISLIKE?!", "emoji": "👎", "gif": "", "chat": "", "keywords": ["dislike", "dislikes", "thumbs down", "who disliked"], "examples": ["why would someone dislike the stream"]},
+    {"id": "algorithm", "caption": "FOR THE ALGORITHM", "emoji": "🤖", "gif": "", "chat": "COMMENT FOR THE ALGORITHM 🤖", "keywords": ["algorithm", "for the algorithm", "help the algorithm", "feed the algorithm"], "examples": ["leave a comment it really helps the stream get recommended"]}
+  ]
+}

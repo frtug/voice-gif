@@ -1,0 +1,26 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "start",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "start"
+      ],
+      "port": 3210
+    },
+    {
+      "name": "voice-gif-test",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "PORT=3211 npm start"],
+      "port": 3211
+    },
+    {
+      "name": "live-whisper",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "live-whisper"],
+      "port": 8765
+    }
+  ]
+}

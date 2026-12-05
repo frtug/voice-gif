@@ -1,0 +1,336 @@
+{
+  "lang": "en-US",
+  "volumeThreshold": 0.01,
+  "talkHangoverMs": 350,
+  "cooldownMs": 1500,
+  "fit": "contain",
+  "transition": "zoom",
+  "transitionMs": 220,
+  "idle": {
+    "gif": "",
+    "fallback": ""
+  },
+  "talking": {
+    "gif": "",
+    "fallback": ""
+  },
+  "triggers": [
+    {
+      "id": "death",
+      "keywords": [
+        "death",
+        "dead",
+        "i died"
+      ],
+      "gif": "gifs/chase.gif",
+      "fallback": "💀",
+      "durationMs": 0
+    },
+    {
+      "id": "hello",
+      "keywords": [
+        "hello",
+        "hi everyone",
+        "welcome"
+      ],
+      "gif": "",
+      "fallback": "👋",
+      "durationMs": 2500
+    },
+    {
+      "id": "win",
+      "keywords": [
+        "victory",
+        "win"
+      ],
+      "gif": "",
+      "fallback": "🎉",
+      "durationMs": 3000,
+      "caption": "Won"
+    },
+    {
+      "id": "laugh",
+      "keywords": [
+        "haha",
+        "lol",
+        "that's funny"
+      ],
+      "gif": "",
+      "fallback": "😂",
+      "durationMs": 2500,
+      "caption": "Laugh"
+    },
+    {
+      "id": "boom",
+      "keywords": [
+        "boom",
+        "explosion"
+      ],
+      "gif": "",
+      "fallback": "💥",
+      "durationMs": 2000,
+      "caption": "Boom"
+    },
+    {
+      "id": "Porton",
+      "keywords": [
+        "magic"
+      ],
+      "gif": "https://cdn.pixabay.com/animation/2026/08/11/17/31/17-31-27-300_512.gif",
+      "fallback": "💓",
+      "durationMs": 2500,
+      "caption": "Magic"
+    },
+    {
+      "id": "Love",
+      "keywords": [
+        "love",
+        "love you"
+      ],
+      "gif": "https://cdn.pixabay.com/animation/2026/07/20/12/10/12-10-08-71__340.png",
+      "fallback": "💖",
+      "durationMs": 2500,
+      "caption": "Love"
+    },
+    {
+      "id": "subscribe",
+      "keywords": [
+        "subscribe"
+      ],
+      "gif": "https://media.tenor.com/wYq2U_nRk3kAAAAm/subscribe-notification.webp",
+      "fallback": "␚",
+      "durationMs": 0,
+      "caption": "Subscribe"
+    },
+    {
+      "id": "follow",
+      "keywords": [
+        "follow"
+      ],
+      "gif": "https://media.tenor.com/GPdC1f9NdqsAAAAm/gaming-gamer.webp",
+      "fallback": "🫡",
+      "durationMs": 0,
+      "caption": "Follow"
+    },
+    {
+      "id": "porton",
+      "keywords": [
+        "porton"
+      ],
+      "gif": "portohttps://cdn.pixabay.com/animation/2026/08/12/22/19/22-19-01-476__340.pngn",
+      "fallback": "🍾",
+      "durationMs": 0
+    },
+    {
+      "id": "rip",
+      "keywords": [
+        "rip",
+        "rest in peace"
+      ],
+      "gif": "https://media.tenor.com/T6X5QO-86XMAAAAm/zombie-undead.webp",
+      "fallback": "💀",
+      "durationMs": 0,
+      "caption": "RIP"
+    },
+    {
+      "id": "chat",
+      "keywords": [
+        "chat"
+      ],
+      "gif": "",
+      "fallback": "💬",
+      "durationMs": 2500,
+      "caption": "chat"
+    },
+    {
+      "id": "mind",
+      "keywords": [
+        "mind"
+      ],
+      "gif": "",
+      "fallback": "🧠",
+      "durationMs": 2500,
+      "caption": "mind"
+    },
+    {
+      "id": "gg",
+      "keywords": [
+        "good game",
+        "gg"
+      ],
+      "gif": "https://cdn.pixabay.com/animation/2026/09/20/06/14/06-14-21-47__340.png",
+      "fallback": "✨",
+      "durationMs": 2500,
+      "caption": "GG"
+    },
+    {
+      "id": "save",
+      "keywords": [
+        "save you",
+        "protect you"
+      ],
+      "gif": "https://media.tenor.com/MXJj99dgncQAAAAM/protect-you-ill-save-you.gif",
+      "fallback": "✨",
+      "durationMs": 3000,
+      "caption": "save"
+    },
+    {
+      "id": "nervous",
+      "keywords": [
+        "nervous",
+        "scared",
+        "shaking",
+        "fear"
+      ],
+      "gif": "https://media.tenor.com/dGYf-cRzhOwAAAAm/mochi-cute.webp",
+      "fallback": "✨",
+      "durationMs": 3000,
+      "caption": "shaking"
+    },
+    {
+      "id": "run",
+      "keywords": [
+        "running",
+        "run",
+        "fast"
+      ],
+      "gif": "https://media.tenor.com/mo6Te6bSxEcAAAAm/quby-run.webp",
+      "fallback": "✨",
+      "durationMs": 3000,
+      "caption": "Running"
+    },
+    {
+      "id": "cry",
+      "keywords": [
+        "cry",
+        "crying"
+      ],
+      "gif": "https://media.tenor.com/ijexSBk11CMAAAAj/icon-60.gif",
+      "fallback": "✨",
+      "durationMs": 2500
+    },
+    {
+      "id": "sorry",
+      "keywords": [
+        "sorry",
+        "i am sorry"
+      ],
+      "gif": "https://media.tenor.com/ihqMiCaT7dEAAAAi/i-am-sorry-sorry.gif",
+      "fallback": "✨",
+      "durationMs": 2500,
+      "caption": "please"
+    },
+    {
+      "id": "hide",
+      "keywords": [
+        "hide",
+        "hiding"
+      ],
+      "gif": "https://media.tenor.com/nQFrVtflPEUAAAAm/hide-hides.webp",
+      "fallback": "✨",
+      "durationMs": 2500,
+      "caption": "Hide now"
+    },
+    {
+      "id": "protect",
+      "keywords": [
+        "save me",
+        "protect me"
+      ],
+      "gif": "https://media.tenor.com/PcdRFtfCl58AAAAm/abster-abstract.webp",
+      "fallback": "",
+      "durationMs": 2500,
+      "caption": "Save me "
+    },
+    {
+      "id": "gen",
+      "keywords": [
+        "generator",
+        "commit on generator",
+        "gen"
+      ],
+      "gif": "https://media.tenor.com/Tq5LUH2Q0JoAAAAM/forsaken-guest-1337.gif",
+      "fallback": "✨",
+      "durationMs": 3500,
+      "caption": "Gen Commit"
+    },
+    {
+      "id": "escape",
+      "keywords": [
+        "escape",
+        "escaped"
+      ],
+      "gif": "https://media.tenor.com/871CMb5mEyYAAAAm/run-scary.webp",
+      "fallback": "✨",
+      "durationMs": 2500,
+      "caption": "escape"
+    },
+    {
+      "id": "escape Hatch",
+      "keywords": [
+        "hatch escape",
+        "escaping from hatch"
+      ],
+      "gif": "https://media.tenor.com/SfNzZMAvXSEAAAAm/see-you-escapes.webp",
+      "fallback": "✨",
+      "durationMs": 2500,
+      "caption": "Hatch"
+    },
+    {
+      "id": "away",
+      "keywords": [
+        "get way"
+      ],
+      "gif": "https://media.tenor.com/of-BoxH_GfAAAAAj/get-away-from-me-tweek-tweak.gif",
+      "fallback": "",
+      "durationMs": 2500,
+      "caption": ""
+    }
+  ],
+  "useLibrary": true,
+  "semanticMatch": true,
+  "semanticThreshold": 0.53,
+  "showCaptions": false,
+  "globalCooldownMs": 1500,
+  "disabledCategories": [
+    "kick",
+    "facebook-instagram",
+    "tiktok",
+    "gta-open-world",
+    "resident-evil",
+    "magic-fantasy"
+  ],
+  "claudeMode": "off",
+  "claudeModel": "claude-opus-5-5",
+  "claudeMinScore": 0.35,
+  "aiProvider": "gemini",
+  "aiModels": {
+    "claude": "claude-opus-5-5"
+  },
+  "showChatPrompts": false,
+  "sttEngine": "hybrid",
+  "whisperModel": "whisper-large-v3-turbo",
+  "memeCooldownMs": 11000,
+  "showEmojiBadge": true,
+  "whisperBackend": "auto",
+  "localWhisperModel": "onnx-community/whisper-base.en",
+  "groqMaxPerMin": 18,
+  "accuracyMode": "precise",
+  "aloneOnly": [
+    "chat",
+    "comment",
+    "mind",
+    "run",
+    "running",
+    "fast",
+    "love",
+    "win",
+    "cry",
+    "crying",
+    "hide",
+    "hiding",
+    "get away"
+  ],
+  "realmCommands": true,
+  "speakCommands": false
+}

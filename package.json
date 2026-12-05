@@ -1,0 +1,12 @@
+{
+  "name": "voice-gif",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Voice-reactive GIF overlay for OBS / streaming tools",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.5.0"
+  }
+}

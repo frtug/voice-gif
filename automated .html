@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>OBS Speech-Reactive Animation</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: rgba(0, 0, 0, 0); /* Transparent for OBS */
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        #avatar-container {
+            position: absolute;
+            bottom: 50px;
+            left: 50px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .avatar {
+            width: 160px;
+            height: 140px;
+            background: #4f46e5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(79, 70, 229, 0.6);
+            transition: transform 0.05s ease-out;
+        }
+        #avatar-image {
+            display: none;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        /* Talking state animation triggered via CSS class */
+        .talking {
+            background: transparent;
+            border-radius: 0;
+            box-shadow: none;
+            animation: pulse 0.2s infinite alternate;
+        }
+        .talking #avatar-label {
+            display: none;
+        }
+        .talking #avatar-image {
+            display: block;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.04); }
+        }
+        #subtitle-box {
+            color: white;
+            font-size: 28px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            max-width: 800px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="avatar-container">
+        <div id="avatar" class="avatar">
+            <span id="avatar-label">AI</span>
+            <img id="avatar-image" alt="Speech animation">
+        </div>
+        <div id="subtitle-box">Listening...</div>
+    </div>
+
+    <script>
+        const avatar = document.getElementById('avatar');
+        const avatarImage = document.getElementById('avatar-image');
+        const subtitleBox = document.getElementById('subtitle-box');
+
+        // Check for Speech Recognition API support
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        if (!SpeechRecognition) {
+            subtitleBox.innerText = "Speech Recognition API not supported in this browser. Use Chrome/Edge.";
+        } else {
+            const recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true; // Real-time word-by-word streaming
+            recognition.lang = 'en-US';
+
+            let idleTimer;
+
+            recognition.onstart = () => {
+                console.log("Speech recognition active.");
+            };
+
+            recognition.onresult = (event) => {
+                let interimTranscript = '';
+                let finalTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript;
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+
+                // Display live transcription
+                const currentText = finalTranscript || interimTranscript;
+                subtitleBox.innerText = currentText;
+
+                // Trigger Animation states based on speech activity
+                if (currentText.trim().length > 0) {
+                    avatar.classList.add('talking');
+                    const imagePath = /\bdeath\b/i.test(currentText) ? 'death.gif' : 'talking.gif';
+                    if (avatarImage.getAttribute('src') !== imagePath) {
+                        avatarImage.setAttribute('src', imagePath);
+                    }
+                    
+                    // Reset idle timer
+                    clearTimeout(idleTimer);
+                    idleTimer = setTimeout(() => {
+                        avatar.classList.remove('talking');
+                    }, 400); // Stop talking animation if silent for 400ms
+                }
+
+                // Optional: Keyword or trigger-word detection for custom visual overlays
+                handleTriggers(currentText.toLowerCase());
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Speech recognition error", event.error);
+            };
+
+            recognition.onend = () => {
+                // Auto-restart recognition if it cuts out due to silence
+                setTimeout(() => recognition.start(), 100);
+            };
+
+            // Start listening automatically
+            recognition.start();
+        }
+
+        function handleTriggers(text) {
+            if (text.includes('explosion') || text.includes('boom')) {
+                triggerScreenEffect('explosion');
+            } else if (text.includes('success') || text.includes('win')) {
+                triggerScreenEffect('confetti');
+            }
+        }
+
+        function triggerScreenEffect(effectType) {
+            console.log("Triggering dynamic overlay effect:", effectType);
+            // Hook into your custom Canvas / CSS particle systems here
+        }
+    </script>
+</body>
+</html>

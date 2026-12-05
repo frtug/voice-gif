@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice GIF Control</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🎙️ Voice GIF</h1>
+    <div class="row">
+      <button id="startBtn" class="primary">Start listening</button>
+      <span id="status" class="pill">stopped</span>
+      <span id="speechStatus" class="pill">speech: off</span>
+      <span id="whisperStatus" class="pill">whisper: off</span>
+      <span class="hint">OBS Browser Source → <code id="overlayUrl"></code></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Live</h2>
+      <div class="meter"><div id="level"></div><div id="thresholdMark"></div></div>
+      <label>Mic sensitivity (talking threshold)
+        <input id="threshold" type="range" min="0.002" max="0.15" step="0.001">
+        <span id="thresholdVal"></span>
+      </label>
+      <label>Speech engine
+        <select id="sttEngine">
+          <option value="hybrid">Chrome + Whisper (recommended)</option>
+          <option value="groq">Groq Whisper only</option>
+          <option value="browser">Chrome only</option>
+        </select>
+      </label>
+      <p class="hint">Chrome + Whisper: Chrome fires keywords instantly, Whisper (more accurate, ~1 s after you pause) adds what Chrome misheard. Whisper only: most accurate, works in any browser.</p>
+      <label>Whisper runs on
+        <select id="whisperBackend">
+          <option value="auto">Auto: Groq + local backup (recommended)</option>
+          <option value="local">This computer: free, no limits</option>
+          <option value="groq">Groq only: ~20 phrases/min</option>
+        </select>
+      </label>
+      <label>Local model
+        <select id="localModel">
+          <option value="onnx-community/whisper-tiny.en">tiny.en: 40 MB, fastest (English)</option>
+          <option value="onnx-community/whisper-base.en">base.en: 80 MB, more accurate (English)</option>
+          <option value="onnx-community/whisper-tiny">tiny: 40 MB, multilingual (Hindi…)</option>
+        </select>
+      </label>
+      <label>Groq model <input id="whisperModel" list="whisperModels" placeholder="whisper-large-v3" style="width: 220px"></label>
+      <datalist id="whisperModels"></datalist>
+      <label>Language <input id="lang" placeholder="en-US, en-IN, hi-IN…"></label>
+      <label>GIF fit
+        <select id="fit">
+          <option value="contain">contain: whole GIF visible</option>
+          <option value="trim">trim: crop empty space, zoom to the character</option>
+          <option value="cover">cover: fill the box (edges may crop)</option>
+        </select>
+      </label>
+      <label>Transition
+        <select id="transition">
+          <option value="pop">pop: soft crossfade, bouncy entrance for keywords</option>
+          <option value="zoom">zoom: gentle scale in/out</option>
+          <option value="slide">slide: rise up into place</option>
+          <option value="fade">fade: plain crossfade</option>
+          <option value="none">none: instant switch</option>
+        </select>
+      </label>
+      <label>Transition speed
+        <input id="transitionMs" type="range" min="80" max="600" step="10">
+        <span id="transitionMsVal"></span>
+      </label>
+      <div class="transcript">
+        <div id="finalText"></div>
+        <span id="interimText"></span>
+      </div>
+      <p class="hint" id="whisperStats"></p>
+      <h3>Trigger log</h3>
+      <ul id="log"></ul>
+    </section>
+
+    <section class="card preview">
+      <h2>Overlay preview <span id="modeLabel" class="pill">idle</span></h2>
+      <iframe id="preview" title="Overlay preview"></iframe>
+    </section>
+
+    <section class="card wide">
+      <h2>Reaction library <span id="semStatus" class="pill">AI: off</span></h2>
+      <p class="hint" id="libCount"></p>
+      <div class="row toggles">
+        <span class="hint">📺 Streaming on</span><span id="platforms" class="row"></span>
+      </div>
+      <div class="row toggles">
+        <label>🎮 Now playing <select id="nowPlaying"></select></label>
+        <label><input type="checkbox" id="useLibrary"> Use library</label>
+        <label><input type="checkbox" id="showCaptions"> Show meme captions</label>
+        <label><input type="checkbox" id="showChatPrompts"> Show chat prompts (“TYPE F IN CHAT”)</label>
+        <label><input type="checkbox" id="semanticMatch"> Meaning match (AI, in-browser)</label>
+        <label>🎯 Accuracy
+          <select id="accuracyMode">
+            <option value="precise">Precise: fewer, surer reactions</option>
+            <option value="balanced">Balanced</option>
+            <option value="lively">Lively: react to almost everything</option>
+          </select>
+        </label>
+        <label class="grow">Strictness
+          <input id="semThreshold" type="range" min="0.4" max="0.85" step="0.01">
+          <span id="semThresholdVal"></span>
+        </label>
+        <button id="reloadLib" class="small">Reload files</button>
+      </div>
+      <div class="row toggles">
+        <label><input type="checkbox" id="showEmojiBadge"> Emoji badge on memes/GIFs</label>
+        <label class="grow">😂 At most one meme every
+          <input id="memeCooldown" type="range" min="2" max="30" step="1">
+          <span id="memeCooldownVal"></span>
+        </label>
+        <button id="memeFetch" class="small">Find all meme images</button>
+      </div>
+      <p class="hint" id="memeStatus"></p>
+      <div class="row toggles claude">
+        <label>Cloud AI
+          <select id="aiProvider">
+            <option value="claude">Claude</option>
+            <option value="gemini">Gemini</option>
+            <option value="nvidia">NVIDIA</option>
+            <option value="custom">Custom (OpenAI-compatible)</option>
+          </select>
+        </label>
+        <label>Use
+          <select id="claudeMode">
+            <option value="off">off</option>
+            <option value="unsure">only when the local check is unsure</option>
+            <option value="always">every sentence without a keyword</option>
+          </select>
+        </label>
+        <label>Model <input id="claudeModel" list="claudeModels" style="width: 220px"></label>
+        <datalist id="claudeModels"></datalist>
+        <span id="claudeStatus" class="pill">Cloud AI: off</span>
+      </div>
+      <p class="hint">A cloud model reads the meaning of whole sentences, even when speech-to-text garbles words. Each call adds about 1–2 s and usually costs a fraction of a cent, so “only when unsure” is a good default. Put the key for your provider in <code>.env</code> (see <code>.env.example</code>) and restart <code>npm start</code>.</p>
+      <p class="hint" id="lastClaude"></p>
+      <p class="hint" id="claudeUsage"></p>
+      <label>Try a sentence <input id="tryText" placeholder="Type what you'd say on stream and press Enter, e.g. “thanks for hanging out, see you all tomorrow”"></label>
+      <p class="hint" id="lastMeaning">Meaning matches show here with their score, so you can tune the strictness.</p>
+      <div id="library"></div>
+    </section>
+
+    <section class="card wide">
+      <h2>🗺️ Realm Explorer voice commands <span id="realmStatus" class="pill">…</span></h2>
+      <p class="hint">Say <i>“map update to Blood Lodge”</i>, <i>“chase timer start / pause / reset”</i>, <i>“killer streak Bubba plus one”</i> or <i>“celebration Christmas”</i> and dbd.cabon.in updates live, overlays included. Setup: Realm Explorer → <b>Voice control</b> → copy the key into <code>.env</code> as <code>REALM_CONTROL_KEY</code>, then restart <code>npm start</code>.</p>
+      <div class="row toggles">
+        <label><input type="checkbox" id="realmCommands"> Voice commands on</label>
+        <label><input type="checkbox" id="speakCommands"> Say confirmations out loud (may be heard on stream)</label>
+      </div>
+      <label>Test a command <input id="realmTest" placeholder="Type a command and press Enter, e.g. “map update to haddonfield”"></label>
+      <p class="hint" id="realmLast">Commands you say show here.</p>
+    </section>
+
+    <section class="card wide">
+      <h2>States & triggers</h2>
+      <p class="hint">Keywords are comma-separated, matched as whole words/phrases (case-insensitive). The GIF field takes a file in <code>public/gifs/</code> or any image URL. The emoji is shown if the GIF is empty or fails to load. Leave <b>Show (ms)</b> empty to play the whole GIF once.</p>
+      <label>Only when said alone <input id="aloneOnly" style="width: 100%" placeholder="chat, mind, run, love…"></label>
+      <p class="hint">Everyday words from your triggers listed here fire only when they're (almost) all you said, like “chat!” or “run run run”, not “let me read the chat”. Phrases like “love you” or “i died” still fire anywhere.</p>
+      <datalist id="gifList"></datalist>
+      <table>
+        <thead><tr><th>Name</th><th>Keywords</th><th>GIF</th><th>Emoji</th><th>Caption</th><th>Show (ms)</th><th></th></tr></thead>
+        <tbody id="baseRows"></tbody>
+        <tbody id="triggerRows"></tbody>
+      </table>
+      <div class="row">
+        <button id="addBtn">+ Add trigger</button>
+        <button id="saveBtn" class="primary">Save config</button>
+        <span id="saveMsg" class="hint"></span>
+      </div>
+    </section>
+  </main>
+
+  <script src="voice-commands.js"></script>
+  <script src="control.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{"title": "Feelings", "icon": "🥹",
+  "reactions": [
+    {"id": "happy", "caption": "SO HAPPY", "emoji": "😊", "gif": "", "chat": "", "keywords": ["i'm so happy", "so happy", "made my day", "this is great", "i'm happy"], "examples": ["this honestly put a smile on my face"]},
+    {"id": "proud", "caption": "SO PROUD", "emoji": "🥹", "gif": "", "chat": "PROUD OF YOU 🥹", "keywords": ["so proud", "proud of you", "proud of myself", "i'm proud"], "examples": ["i can't believe how far we've come"]},
+    {"id": "excited", "caption": "SO EXCITED", "emoji": "🤩", "gif": "", "chat": "HYPE 🤩", "keywords": ["so excited", "i'm excited", "can't wait", "hyped", "i'm hyped", "so hyped"], "examples": ["i've been waiting all week for this game"]},
+    {"id": "embarrassed", "caption": "EMBARRASSING", "emoji": "😳", "gif": "", "chat": "", "keywords": ["so embarrassing", "embarrassed", "don't clip that", "nobody saw that", "pretend you didn't see"], "examples": ["please forget that just happened"]},
+    {"id": "grateful", "caption": "GRATEFUL", "emoji": "💖", "gif": "", "chat": "", "keywords": ["so grateful", "grateful", "means a lot", "means the world", "you guys are the best", "best chat ever"], "examples": ["you have no idea how much your support means"]},
+    {"id": "frustrated", "caption": "FRUSTRATED", "emoji": "😤", "gif": "", "chat": "", "keywords": ["frustrating", "so frustrating", "i'm frustrated", "why does this keep happening", "every single time"], "examples": ["this keeps happening and i'm losing my mind"]},
+    {"id": "shocked-quiet", "caption": "SPEECHLESS", "emoji": "😶", "gif": "", "chat": "", "keywords": ["speechless", "i'm speechless", "no words", "i have no words", "i can't even"], "examples": ["i don't even know what to say after that"]},
+    {"id": "relaxed", "caption": "CHILL VIBES", "emoji": "😌", "gif": "", "chat": "", "keywords": ["chill", "chill stream", "relaxing", "so relaxing", "cozy", "cozy stream", "comfy"], "examples": ["just a calm stream tonight"]},
+    {"id": "lonely", "caption": "ALONE…", "emoji": "🥲", "gif": "", "chat": "", "keywords": ["all alone", "i'm alone", "lonely", "by myself", "solo queue"], "examples": ["all my teammates left me"]},
+    {"id": "motivated", "caption": "LOCKED IN", "emoji": "🔒", "gif": "", "chat": "LOCK IN 🔒", "keywords": ["locked in", "lock in", "let's lock in", "serious mode", "time to focus"], "examples": ["okay no more jokes time to concentrate"]},
+    {"id": "tilted", "caption": "TILTED", "emoji": "🌋", "gif": "", "chat": "", "keywords": ["tilted", "i'm tilted", "so tilted", "on tilt", "losing my mind", "going insane"], "examples": ["i've lost five games in a row and i'm going crazy"]},
+    {"id": "cute", "caption": "AWWW", "emoji": "🥰", "gif": "", "chat": "AWWW 🥰", "keywords": ["aww", "awww", "adorable", "cutie", "wholesome"], "examples": ["that is the sweetest thing i've ever seen"]}
+  ]
+}

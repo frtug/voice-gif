@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Whisper</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --card: #ffffff; --text: #1b1b1a; --muted: #6d6d68;
+    --line: #e3e3de; --accent: #2f6fed; --rec: #e0443a; --partial: #8a8a84;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141413; --card: #1e1e1c; --text: #ececea; --muted: #9a9a94;
+      --line: #2e2e2b; --accent: #6b9bff; --rec: #ff6b61; --partial: #85857f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .status { font-size: 14px; color: var(--muted); flex: 1; min-width: 180px; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  select, button {
+    font: inherit; font-size: 14px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); padding: 8px 12px; cursor: pointer;
+  }
+  button:disabled, select:disabled { opacity: .5; cursor: default; }
+  #mic {
+    background: var(--accent); color: #fff; border: none; padding: 10px 20px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  #mic.on { background: var(--rec); }
+  #mic .dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+  #mic.on .dot { animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .meter { width: 90px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .meter > div { height: 100%; width: 0; background: var(--rec); }
+  #out {
+    margin-top: 16px; min-height: 260px; max-height: 55vh; overflow-y: auto;
+    font-size: 18px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word;
+  }
+  #out .partial { color: var(--partial); }
+  #out .empty { color: var(--muted); font-size: 15px; }
+  .foot { margin-top: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .stats { font-size: 13px; color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Live Whisper</h1>
+  <p class="sub">Hindi &amp; English speech → text, running Whisper tiny entirely on this device. Audio never leaves your machine.</p>
+
+  <div class="card">
+    <div class="row">
+      <select id="lang" aria-label="Language">
+        <option value="hindi" selected>हिन्दी · Hindi</option>
+        <option value="english">English</option>
+        <option value="auto">Auto-detect (99 languages)</option>
+      </select>
+      <button id="mic" disabled><span class="dot"></span><span id="micLabel">Start</span></button>
+      <div class="meter" title="Mic level"><div id="lvl"></div></div>
+      <div class="status" id="status">Loading model…</div>
+    </div>
+    <div class="bar"><div id="prog"></div></div>
+
+    <div id="out"><span class="empty">Press Start and speak. Text appears here as you talk.</span></div>
+
+    <div class="foot">
+      <button id="copy">Copy</button>
+      <button id="clear">Clear</button>
+      <span class="stats" id="stats"></span>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+const SR = 16000;              // Whisper expects 16 kHz mono
+const MAX_SEG = 10;            // force-commit a segment after this many seconds
+const MIN_SEG_FOR_PAUSE = 2.5; // a pause can commit a segment once it's at least this long
+const SILENCE_RMS = 0.012;     // below this the last 0.7s is treated as a pause
+
+const $ = (id) => document.getElementById(id);
+const out = $('out'), statusEl = $('status'), prog = $('prog'), micBtn = $('mic');
+
+// Each language uses the lightest Whisper tiny variant that actually handles it well.
+// Stock tiny/base answer Hindi in English or romanized text, so Hindi gets a Hindi fine-tune of tiny.
+const LANGS = {
+  hindi:   { model: 'astronova001/whisper-tiny-hindi-ONNX', language: 'hindi', multilingual: true },  // ~120 MB
+  english: { model: 'onnx-community/whisper-tiny.en',       language: null,    multilingual: false }, // ~45 MB
+  auto:    { model: 'onnx-community/whisper-tiny',          language: null,    multilingual: true },  // ~45 MB
+};
+
+let worker, ready = false, busy = false, multilingual = false, language = null;
+let committed = '', partial = '';
+let seg = [], segLen = 0, sentLen = 0;   // current (uncommitted) audio
+let recording = false, ctx, stream, node;
+let pendingFinal = false;
+
+// ---------- model ----------
+function loadModel(langKey) {
+  ready = false; micBtn.disabled = true;
+  const cfg = LANGS[langKey];
+  multilingual = cfg.multilingual; language = cfg.language;
+  const name = cfg.model;
+  worker?.terminate();
+  worker = new Worker('./worker.js', { type: 'module' });
+  const files = {};
+  worker.onmessage = ({ data }) => {
+    if (data.type === 'progress' && data.status === 'progress' && data.total) {
+      files[data.file] = [data.loaded, data.total];
+      const [l, t] = Object.values(files).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]);
+      prog.style.width = (100 * l / t).toFixed(1) + '%';
+      statusEl.textContent = `Downloading model… ${(l / 1e6).toFixed(1)} / ${(t / 1e6).toFixed(1)} MB`;
+    } else if (data.type === 'ready') {
+      ready = true; micBtn.disabled = false; prog.style.width = '100%';
+      statusEl.textContent = 'Ready — model cached in your browser.';
+    } else if (data.type === 'result') {
+      onResult(data);
+    } else if (data.type === 'error') {
+      busy = false;
+      statusEl.textContent = 'Error: ' + data.message;
+    }
+  };
+  statusEl.textContent = 'Loading model…'; prog.style.width = '0';
+  worker.postMessage({ type: 'load', model: name });
+}
+$('lang').onchange = (e) => loadModel(e.target.value);
+loadModel($('lang').value);
+
+// ---------- transcript ----------
+const clean = (t) => t.replace(/\[[^\]]*\]|\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(); // drop [BLANK_AUDIO], (music) etc.
+
+function render() {
+  if (!committed && !partial) {
+    out.innerHTML = '<span class="empty">Press Start and speak. Text appears here as you talk.</span>';
+    return;
+  }
+  out.textContent = committed;
+  if (partial) {
+    const s = document.createElement('span');
+    s.className = 'partial';
+    s.textContent = (committed ? ' ' : '') + partial;
+    out.appendChild(s);
+  }
+  out.scrollTop = out.scrollHeight;
+}
+
+function onResult({ text, final, ms, audioSec }) {
+  busy = false;
+  text = clean(text);
+  if (final) {
+    if (text) committed += (committed ? ' ' : '') + text;
+    partial = '';
+  } else {
+    partial = text;
+  }
+  render();
+  $('stats').textContent = `${audioSec.toFixed(1)}s audio → ${Math.round(ms)} ms`;
+  pump();
+}
+
+// ---------- audio ----------
+function concat() {
+  const a = new Float32Array(segLen);
+  let o = 0; for (const c of seg) { a.set(c, o); o += c.length; }
+  return a;
+}
+function tailRms(sec) {
+  const n = Math.min(segLen, Math.floor(sec * SR));
+  let sum = 0, left = n;
+  for (let i = seg.length - 1; i >= 0 && left > 0; i--) {
+    const c = seg[i];
+    for (let j = c.length - 1; j >= 0 && left > 0; j--, left--) sum += c[j] * c[j];
+  }
+  return n ? Math.sqrt(sum / n) : 0;
+}
+function downsample(buf, rate) {
+  if (rate === SR) return buf;
+  const ratio = rate / SR, len = Math.floor(buf.length / ratio), res = new Float32Array(len);
+  for (let i = 0; i < len; i++) {
+    const s = Math.floor(i * ratio), e = Math.min(buf.length, Math.floor((i + 1) * ratio));
+    let sum = 0; for (let j = s; j < e; j++) sum += buf[j];
+    res[i] = sum / Math.max(1, e - s);
+  }
+  return res;
+}
+
+// Decide what to send to the model whenever it's idle.
+function pump() {
+  if (busy || !ready) return;
+  const secs = segLen / SR;
+  let final = pendingFinal && segLen > 0;
+  if (!final && recording) {
+    if (secs >= MAX_SEG) final = true;
+    else if (secs >= MIN_SEG_FOR_PAUSE && tailRms(0.7) < SILENCE_RMS) final = true;
+  }
+  if (!final && (!recording || segLen - sentLen < SR * 0.4)) return; // wait for more new audio
+  if (pendingFinal && segLen === 0) { pendingFinal = false; return; }
+
+  const audio = concat();
+  busy = true; sentLen = segLen;
+  if (final) { seg = []; segLen = 0; sentLen = 0; pendingFinal = false; }
+  worker.postMessage({ type: 'transcribe', audio, final, multilingual, language }, [audio.buffer]);
+}
+
+const workletSrc = `
+class Tap extends AudioWorkletProcessor {
+  process(inputs) { const ch = inputs[0][0]; if (ch) this.port.postMessage(ch.slice(0)); return true; }
+}
+registerProcessor('tap', Tap);`;
+
+async function start() {
+  stream = await navigator.mediaDevices.getUserMedia({
+    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+  });
+  ctx = new AudioContext();
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([workletSrc], { type: 'text/javascript' })));
+  const src = ctx.createMediaStreamSource(stream);
+  node = new AudioWorkletNode(ctx, 'tap');
+  let pend = [], pendLen = 0;
+  node.port.onmessage = ({ data }) => {
+    pend.push(data); pendLen += data.length;
+    if (pendLen < ctx.sampleRate * 0.1) return; // batch ~100 ms
+    const raw = new Float32Array(pendLen); let o = 0;
+    for (const c of pend) { raw.set(c, o); o += c.length; }
+    pend = []; pendLen = 0;
+    const s = downsample(raw, ctx.sampleRate);
+    seg.push(s); segLen += s.length;
+    let peak = 0; for (const v of s) peak = Math.max(peak, Math.abs(v));
+    $('lvl').style.width = Math.min(100, peak * 160) + '%';
+    pump();
+  };
+  src.connect(node);
+  recording = true;
+  micBtn.classList.add('on'); $('micLabel').textContent = 'Stop';
+  $('lang').disabled = true;
+  statusEl.textContent = 'Listening…';
+}
+
+function stop() {
+  recording = false;
+  node?.disconnect(); stream?.getTracks().forEach((t) => t.stop()); ctx?.close();
+  $('lvl').style.width = '0';
+  micBtn.classList.remove('on'); $('micLabel').textContent = 'Start';
+  $('lang').disabled = false;
+  statusEl.textContent = 'Stopped.';
+  if (segLen > SR * 0.3) { pendingFinal = true; pump(); } else { seg = []; segLen = 0; sentLen = 0; }
+}
+
+micBtn.onclick = async () => {
+  if (recording) return stop();
+  try { await start(); } catch (e) { statusEl.textContent = 'Mic error: ' + e.message; }
+};
+$('clear').onclick = () => { committed = ''; partial = ''; render(); };
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(committed); $('copy').textContent = 'Copied'; }
+  catch { $('copy').textContent = 'Copy failed'; }
+  setTimeout(() => ($('copy').textContent = 'Copy'), 1200);
+};
+</script>
+</body>
+</html>

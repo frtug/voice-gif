@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice GIF Overlay</title>
+  <!--
+    Load this in OBS as a Browser Source: http://localhost:3210/overlay
+    Optional query params (override the control page settings):
+      ?fit=contain        whole GIF always visible (default)
+      ?fit=trim           crop away empty/transparent borders, zoom to the actual content
+      ?fit=cover          fill the whole box, edges may be cropped
+      ?transition=pop     fade | zoom | slide | pop | none
+      ?speed=220          transition length in ms
+      ?bg=00ff00          solid background (for chroma key in tools without alpha)
+      ?debug=1            show current mode label
+  -->
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+    #stage { position: fixed; inset: 0; overflow: hidden; }
+
+    /* Every visual (GIF/PNG <img> or emoji) is hidden until it's entering/visible/leaving.
+       Only the current one and the one fading out are rendered, so preloaded GIFs cost nothing. */
+    .vis { position: absolute; display: none; opacity: 0; max-width: none;
+      transition-property: opacity, transform; will-change: opacity, transform; }
+    .vis.on, .vis.leaving { display: block; }
+    .vis.on { z-index: 2; }
+    .vis.leaving { z-index: 1; }
+    /* "from"/"to" transforms are set per transition from JS via --from */
+    .vis:not(.in) { transform: var(--from, none); }
+    .vis.in { opacity: 1; transform: none; }
+
+    .emoji { inset: 0; place-items: center; font-size: min(60vh, 60vw); line-height: 1;
+      user-select: none; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
+    .emoji.on, .emoji.leaving { display: grid; }
+    .idle .emoji.in { opacity: .55; }
+    /* Talking bob uses the separate `translate` property so it never fights the transition */
+    .talking .emoji.in { animation: bob .22s ease-in-out infinite alternate; }
+    @keyframes bob { from { translate: 0 0; } to { translate: 0 -3%; } }
+
+    .has-caption .emoji { padding-bottom: 16vh; font-size: min(48vh, 55vw); }
+
+    /* Meme-style caption: big white text with a black outline, readable on any stream */
+    .vis.caption { z-index: 4; } /* always above GIFs (beats .vis.on / .vis.leaving) */
+    .caption { left: 0; right: 0; bottom: 4%; padding: 0 4%; text-align: center;
+      font: 900 min(11vh, 10vw)/1.05 Impact, 'Arial Black', 'Helvetica Neue', sans-serif;
+      letter-spacing: .02em; text-transform: uppercase; color: #fff;
+      -webkit-text-stroke: max(2px, .05em) #000; paint-order: stroke fill;
+      text-shadow: 0 .05em .15em rgba(0,0,0,.55); transform-origin: 50% 100%; }
+
+    /* Chat prompt: a call-to-action pill under the caption ("TYPE F IN CHAT") */
+    .caption .chatline { display: inline-block; margin-top: .35em; padding: .3em .8em; border-radius: 99px;
+      font: 800 min(4.6vh, 4.2vw)/1.1 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .03em;
+      -webkit-text-stroke: 0; text-shadow: none; color: #fff; background: rgba(124, 92, 255, .92);
+      box-shadow: 0 .2em .6em rgba(0,0,0,.35); animation: nudge 1.1s ease-in-out .5s infinite; }
+    @keyframes nudge { 0%, 100% { scale: 1; } 50% { scale: 1.06; } }
+    .has-caption .emoji { padding-bottom: 22vh; }
+
+    /* Emoji badge: the reaction's icon in the corner while its meme/GIF plays */
+    .vis.badge { z-index: 5; top: 3%; right: 3%; font-size: min(16vh, 16vw); line-height: 1;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+    .vis.badge.in { animation: wobble 1.2s ease-in-out .3s infinite; }
+    @keyframes wobble { 0%, 100% { rotate: 0deg; } 25% { rotate: -10deg; } 75% { rotate: 10deg; } }
+
+    #debug { position: fixed; left: 8px; top: 8px; font: 12px system-ui; color: #fff; z-index: 3;
+      background: rgba(0,0,0,.6); padding: 2px 8px; border-radius: 99px; display: none; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="debug"></div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.get('bg')) document.body.style.background = '#' + params.get('bg').replace('#', '');
+    const fitOverride = params.get('fit');
+    const transitionOverride = params.get('transition');
+    const speedOverride = Number(params.get('speed')) || 0;
+    const debug = params.has('debug') || params.has('preview');
+    const TRIM_PAD = 0.06; // breathing room around trimmed content (fraction of content size)
+
+    const stage = document.getElementById('stage');
+    const debugEl = document.getElementById('debug');
+    if (debug) debugEl.style.display = 'block';
+
+    let fit = fitOverride || 'contain';
+    let transition = transitionOverride || 'pop';
+    let speed = speedOverride || 220;
+
+    const imgs = new Map();    // base src -> { el, ok, crop }
+    const emojis = new Map();  // emoji text -> element
+    let current = null;        // last state received
+    let shownEl = null;        // element currently on screen
+    let lastSeq = null;
+
+    const captionEl = document.createElement('div');
+    captionEl.className = 'vis caption';
+    stage.append(captionEl);
+    let captionShown = false;
+
+    const badgeEl = document.createElement('div');
+    badgeEl.className = 'vis badge';
+    stage.append(badgeEl);
+    let badgeShown = false;
+
+    // ---------- transitions ----------
+    // For each style: where an element comes FROM when it enters, and goes TO when it leaves.
+    // "big" = entering a keyword trigger (more energetic), "soft" = idle <-> talking.
+    const STYLES = {
+      fade:  { soft: 'none',             big: 'none',                          out: 'none',             ease: 'ease-out' },
+      zoom:  { soft: 'scale(.94)',       big: 'scale(.7)',                     out: 'scale(1.06)',      ease: 'cubic-bezier(.2,.8,.3,1)' },
+      slide: { soft: 'translateY(4%)',   big: 'translateY(14%)',               out: 'translateY(-4%)',  ease: 'cubic-bezier(.2,.8,.3,1)' },
+      pop:   { soft: 'scale(.96)',       big: 'scale(.45) rotate(-6deg)',      out: 'scale(1.04)',      ease: 'cubic-bezier(.2,1.5,.4,1)' },
+      none:  { soft: 'none',             big: 'none',                          out: 'none',             ease: 'linear' },
+    };
+    const style = () => STYLES[transition] || STYLES.pop;
+    const dur = (big) => (transition === 'none' ? 0 : big ? Math.round(speed * 1.5) : speed);
+
+    function enter(el, big, replay = false) {
+      const st = style();
+      clearTimeout(el._leaveTimer);
+      // Replaying on a visible element: jump to the "from" state instantly, otherwise the
+      // browser would transition from the current (already finished) values and nothing moves.
+      if (replay) el.style.transitionDuration = '0ms';
+      el.classList.remove('leaving', 'in');
+      el.style.setProperty('--from', big ? st.big : st.soft);
+      if (replay) void el.offsetWidth;
+      el.style.transitionDuration = dur(big) + 'ms';
+      el.style.transitionTimingFunction = big ? st.ease : 'ease-out';
+      el.classList.add('on');
+      void el.offsetWidth;            // commit the "from" state before animating
+      el.classList.add('in');
+    }
+
+    function leave(el) {
+      const st = style();
+      const d = Math.round(dur(false) * 1.1);   // slightly longer fade-out = smooth crossfade
+      el.style.setProperty('--from', st.out);
+      el.style.transitionDuration = d + 'ms';
+      el.style.transitionTimingFunction = 'ease-in';
+      el.classList.remove('on', 'in');
+      el.classList.add('leaving');
+      clearTimeout(el._leaveTimer);
+      el._leaveTimer = setTimeout(() => el.classList.remove('leaving'), d + 30);
+    }
+
+    // ---------- sizing ----------
+    // We position each <img> ourselves (instead of CSS object-fit) so "trim" can
+    // crop to an arbitrary content box and still center/scale it to the viewport.
+    function layout(entry) {
+      const { el } = entry;
+      const nw = el.naturalWidth, nh = el.naturalHeight;
+      if (!nw || !nh) return;
+      const vw = innerWidth, vh = innerHeight;
+      let c = { x: 0, y: 0, w: nw, h: nh };
+      if (fit === 'trim' && entry.crop) {
+        const p = TRIM_PAD * Math.max(entry.crop.w, entry.crop.h);
+        c = { x: entry.crop.x - p, y: entry.crop.y - p, w: entry.crop.w + 2 * p, h: entry.crop.h + 2 * p };
+      }
+      const s = fit === 'cover' ? Math.max(vw / c.w, vh / c.h) : Math.min(vw / c.w, vh / c.h);
+      const left = (vw - c.w * s) / 2 - c.x * s;
+      const top = (vh - c.h * s) / 2 - c.y * s;
+      Object.assign(el.style, {
+        left: left + 'px', top: top + 'px', width: nw * s + 'px', height: nh * s + 'px',
+        transformOrigin: `${(c.x + c.w / 2) * s}px ${(c.y + c.h / 2) * s}px`,
+      });
+    }
+    function layoutAll() { for (const e of imgs.values()) layout(e); }
+
+    // ---------- trim: find the box that actually has content ----------
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    // Bounding box of non-background pixels. Background = transparent pixels, or (for
+    // opaque GIFs) pixels close to the top-left corner color.
+    function bboxOf(source, w, h) {
+      const k = Math.min(1, 256 / Math.max(w, h));
+      const cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+      canvas.width = cw; canvas.height = ch;
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.drawImage(source, 0, 0, cw, ch);
+      const d = ctx.getImageData(0, 0, cw, ch).data; // throws if cross-origin without CORS
+      const transparentBg = d[3] < 16;
+      const [r0, g0, b0] = d;
+      let minX = cw, minY = ch, maxX = -1, maxY = -1;
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+        const i = (y * cw + x) * 4;
+        const content = transparentBg
+          ? d[i + 3] > 16
+          : Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0) > 48;
+        if (content) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+      }
+      if (maxX < 0) return null;
+      return { x: minX / k, y: minY / k, w: (maxX - minX + 1) / k, h: (maxY - minY + 1) / k };
+    }
+    function union(a, b) {
+      if (!a) return b; if (!b) return a;
+      const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+      return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+    }
+
+    // Union over frames sampled across the whole animation, so moving characters stay in view.
+    async function computeCrop(entry, src) {
+      try {
+        if ('ImageDecoder' in window) {
+          const res = await fetch(src);
+          const type = (res.headers.get('content-type') || 'image/gif').split(';')[0];
+          const dec = new ImageDecoder({ data: await res.arrayBuffer(), type });
+          await dec.tracks.ready;
+          const n = dec.tracks.selectedTrack.frameCount || 1;
+          const step = Math.max(1, Math.floor(n / 40));
+          let box = null;
+          for (let f = 0; f < n; f += step) {
+            const { image } = await dec.decode({ frameIndex: f });
+            box = union(box, bboxOf(image, image.displayWidth, image.displayHeight));
+            image.close();
+          }
+          dec.close();
+          return box;
+        }
+      } catch {}
+      try { return bboxOf(entry.el, entry.el.naturalWidth, entry.el.naturalHeight); } catch { return null; }
+    }
+
+    function ensureCrop(entry, src) {
+      if (entry.cropPromise) return;
+      entry.cropPromise = computeCrop(entry, src).then((box) => { entry.crop = box; layout(entry); });
+    }
+
+    // ---------- visuals ----------
+    // One <img> per GIF/PNG, created up front so switching never waits on network/decoding.
+    function getImg(src) {
+      if (!src) return null;
+      const base = src.split('#')[0];
+      if (imgs.has(base)) return imgs.get(base);
+      const el = new Image();
+      el.className = 'vis';
+      el.decoding = 'async';
+      const entry = { el, ok: true, loaded: false, crop: null };
+      el.onload = () => {
+        layout(entry); if (fit === 'trim') ensureCrop(entry, base);
+        // A meme fetched on the fly: swap the emoji for it as soon as it's ready
+        if (!entry.loaded) { entry.loaded = true; if (current && current.gif && current.gif.split('#')[0] === base) render(current); }
+      };
+      el.onerror = () => { entry.ok = false; if (current) render(current); };
+      el.src = base;
+      stage.append(el);
+      imgs.set(base, entry);
+      return entry;
+    }
+
+    function getEmoji(text) {
+      if (!text) return null;
+      if (emojis.has(text)) return emojis.get(text);
+      const el = document.createElement('div');
+      el.className = 'vis emoji';
+      el.textContent = text;
+      stage.append(el);
+      emojis.set(text, el);
+      return el;
+    }
+
+    function applyConfig(cfg) {
+      if (!transitionOverride && cfg.transition) transition = cfg.transition;
+      if (!speedOverride && cfg.transitionMs) speed = Number(cfg.transitionMs) || speed;
+      if (!fitOverride && cfg.fit && cfg.fit !== fit) {
+        fit = cfg.fit;
+        if (fit === 'trim') for (const [src, e] of imgs) if (e.el.naturalWidth) ensureCrop(e, src);
+        layoutAll();
+      }
+      [cfg.idle, cfg.talking, ...(cfg.triggers || [])].forEach((s) => s && getImg(s.gif));
+    }
+
+    function render(s) {
+      current = s;
+      document.body.className = s.mode || 'idle';
+      debugEl.textContent = (s.mode === 'trigger' ? `trigger: ${s.id}` : s.mode) + ` · fit: ${fit} · ${transition}`;
+
+      const entry = getImg(s.gif);
+      const target = entry && entry.ok && entry.loaded ? entry.el : getEmoji(s.fallback);
+      const newTrigger = s.mode === 'trigger' && s.seq !== lastSeq;
+      lastSeq = s.mode === 'trigger' ? s.seq : null;
+
+      // Restart the GIF from frame 0 for each new trigger (served from cache).
+      if (newTrigger && entry && entry.ok && entry.loaded) entry.el.src = `${s.gif.split('#')[0]}#${s.seq}`;
+
+      if (target !== shownEl) {
+        if (shownEl) leave(shownEl);
+        if (target) enter(target, s.mode === 'trigger');
+        shownEl = target;
+      } else if (target && newTrigger) {
+        enter(target, true, true); // same visual re-triggered: replay the entrance
+      }
+
+      // Emoji badge in the corner while a meme/GIF image is showing
+      const badge = s.mode === 'trigger' && s.badge && target && target.tagName === 'IMG' ? s.badge : '';
+      if (badge) {
+        if (newTrigger || !badgeShown || badgeEl.textContent !== badge) { badgeEl.textContent = badge; enter(badgeEl, true, badgeShown); }
+        badgeShown = true;
+      } else if (badgeShown) { leave(badgeEl); badgeShown = false; }
+
+      // Caption rides along with keyword reactions
+      const cap = s.mode === 'trigger' ? s.caption || '' : '';
+      const chat = s.mode === 'trigger' ? s.chat || '' : '';
+      document.body.classList.toggle('has-caption', !!(cap || chat));
+      if (cap || chat) {
+        const key = cap + '|' + chat;
+        if (newTrigger || captionEl.dataset.key !== key) {
+          captionEl.dataset.key = key;
+          captionEl.replaceChildren();
+          if (cap) captionEl.append(Object.assign(document.createElement('div'), { className: 'capmain', textContent: cap }));
+          if (chat) captionEl.append(Object.assign(document.createElement('div'), { className: 'chatline', textContent: chat }));
+          enter(captionEl, true, captionShown);
+        }
+        captionShown = true;
+      } else if (captionShown) {
+        leave(captionEl);
+        captionShown = false;
+      }
+    }
+
+    addEventListener('resize', layoutAll);
+    fetch('/api/config').then((r) => r.json()).then(applyConfig).catch(() => {});
+    // Preload GIFs from the reaction library too, so they appear instantly
+    fetch('/api/library').then((r) => r.json())
+      // (meme packs are skipped: hundreds of GIFs load on demand instead)
+      .then((cats) => cats.forEach((c) => !c.meme && c.reactions.forEach((r) => getImg(r.gif))))
+      .catch(() => {});
+
+    const es = new EventSource('/events');
+    es.addEventListener('state', (e) => render(JSON.parse(e.data)));
+    es.addEventListener('config', (e) => applyConfig(JSON.parse(e.data)));
+  </script>
+</body>
+</html>

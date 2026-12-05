@@ -1,0 +1,837 @@
+{
+ "source": "/Users/abhisheksharma/Desktop/devloper/server_dbd_map/realm-explorer",
+ "syncedAt": "2026-12-05T13:10:42.264Z",
+ "maps": [
+  {
+   "id": "azarovs-resting-place",
+   "name": "Azarov’s Resting Place",
+   "realm": "Autohaven Wreckers"
+  },
+  {
+   "id": "blood-lodge",
+   "name": "Blood Lodge",
+   "realm": "Autohaven Wreckers"
+  },
+  {
+   "id": "gas-heaven",
+   "name": "Gas Heaven",
+   "realm": "Autohaven Wreckers"
+  },
+  {
+   "id": "wreckers-yard",
+   "name": "Wreckers' Yard",
+   "realm": "Autohaven Wreckers"
+  },
+  {
+   "id": "wretched-shop",
+   "name": "Wretched Shop",
+   "realm": "Autohaven Wreckers"
+  },
+  {
+   "id": "grim-pantry",
+   "name": "Grim Pantry",
+   "realm": "Backwater Swamp"
+  },
+  {
+   "id": "the-pale-rose",
+   "name": "The Pale Rose",
+   "realm": "Backwater Swamp"
+  },
+  {
+   "id": "fractured-cowshed",
+   "name": "Fractured Cowshed",
+   "realm": "Coldwind Farm"
+  },
+  {
+   "id": "rancid-abbatoir",
+   "name": "Rancid Abbatoir",
+   "realm": "Coldwind Farm"
+  },
+  {
+   "id": "rotten-fields",
+   "name": "Rotten Fields",
+   "realm": "Coldwind Farm"
+  },
+  {
+   "id": "the-thompson-house",
+   "name": "The Thompson House",
+   "realm": "Coldwind Farm"
+  },
+  {
+   "id": "torment-creek",
+   "name": "Torment Creek",
+   "realm": "Coldwind Farm"
+  },
+  {
+   "id": "disturbed-ward",
+   "name": "Disturbed Ward",
+   "realm": "Crotus Prenn Asylum"
+  },
+  {
+   "id": "father-campbells-chapel",
+   "name": "Father Campbell's Chapel",
+   "realm": "Crotus Prenn Asylum"
+  },
+  {
+   "id": "nostromo-wreckage",
+   "name": "Nostromo Wreckage",
+   "realm": "Dvarka Deepwood"
+  },
+  {
+   "id": "toba-landing",
+   "name": "Toba Landing",
+   "realm": "Dvarka Deepwood"
+  },
+  {
+   "id": "dead-sands",
+   "name": "Dead Sands",
+   "realm": "Forsaken Boneyard"
+  },
+  {
+   "id": "eyrie-of-crows",
+   "name": "Eyrie of Crows",
+   "realm": "Forsaken Boneyard"
+  },
+  {
+   "id": "the-game",
+   "name": "The Game",
+   "realm": "Gideon Meat Plant"
+  },
+  {
+   "id": "dead-dawg-saloon",
+   "name": "Dead Dawg Saloon",
+   "realm": "Grave of Glenvale"
+  },
+  {
+   "id": "lampkin-lane",
+   "name": "Lampkin Lane",
+   "realm": "Haddonfield"
+  },
+  {
+   "id": "hartshorne-mall",
+   "name": "Hartshorne Mall",
+   "realm": "Hartshorne Mall"
+  },
+  {
+   "id": "the-underground-complex",
+   "name": "The Underground Complex",
+   "realm": "Hawkins National Laboratory"
+  },
+  {
+   "id": "treatment-theatre",
+   "name": "Treatment Theatre",
+   "realm": "Léry's Memorial Institute"
+  },
+  {
+   "id": "mount-ormond-resort",
+   "name": "Mount Ormond Resort",
+   "realm": "Ormond"
+  },
+  {
+   "id": "ormond-lake-mine",
+   "name": "Ormond Lake Mine",
+   "realm": "Ormond"
+  },
+  {
+   "id": "raccoon-city-police-station-east-wing",
+   "name": "Raccoon City Police Station East Wing",
+   "realm": "Raccoon City"
+  },
+  {
+   "id": "raccoon-city-police-station-west-wing",
+   "name": "Raccoon City Police Station West Wing",
+   "realm": "Raccoon City"
+  },
+  {
+   "id": "mothers-dwelling",
+   "name": "Mother's Dwelling",
+   "realm": "Red Forest"
+  },
+  {
+   "id": "temple-of-purgation",
+   "name": "Temple of Purgation",
+   "realm": "Red Forest"
+  },
+  {
+   "id": "midwich-elementary-school",
+   "name": "Midwich Elementary School",
+   "realm": "Silent Hill"
+  },
+  {
+   "id": "tricksters-delusion",
+   "name": "Tricksters Delusion",
+   "realm": "Sleepless District"
+  },
+  {
+   "id": "badham-preschool",
+   "name": "Badham Preschool",
+   "realm": "Springwood"
+  },
+  {
+   "id": "forgotten-ruins",
+   "name": "Forgotten Ruins",
+   "realm": "The Decimated Borgo"
+  },
+  {
+   "id": "the-shattered-square",
+   "name": "The Shattered Square",
+   "realm": "The Decimated Borgo"
+  },
+  {
+   "id": "coal-tower",
+   "name": "Coal Tower",
+   "realm": "The MacMillan Estate"
+  },
+  {
+   "id": "groaning-storehouse",
+   "name": "Groaning Storehouse",
+   "realm": "The MacMillan Estate"
+  },
+  {
+   "id": "ironworks-of-misery",
+   "name": "Ironworks Of Misery",
+   "realm": "The MacMillan Estate"
+  },
+  {
+   "id": "shelter-woods",
+   "name": "Shelter Woods",
+   "realm": "The MacMillan Estate"
+  },
+  {
+   "id": "suffocation-pit",
+   "name": "Suffocation Pit",
+   "realm": "The MacMillan Estate"
+  },
+  {
+   "id": "fallen-refuge",
+   "name": "Fallen Refuge",
+   "realm": "Withered Isle"
+  },
+  {
+   "id": "freddy-fazbears-pizza",
+   "name": "Freddy Fazbear's Pizza",
+   "realm": "Withered Isle"
+  },
+  {
+   "id": "garden-of-joy",
+   "name": "Garden of Joy",
+   "realm": "Withered Isle"
+  },
+  {
+   "id": "greenville-square",
+   "name": "Greenville Square",
+   "realm": "Withered Isle"
+  },
+  {
+   "id": "family-residence",
+   "name": "Family Residence",
+   "realm": "Yamaoka Estate"
+  },
+  {
+   "id": "sanctum-of-wrath",
+   "name": "Sanctum of Wrath",
+   "realm": "Yamaoka Estate"
+  }
+ ],
+ "killers": [
+  {
+   "id": "trapper",
+   "name": "The Trapper",
+   "aliases": [
+    "evan"
+   ]
+  },
+  {
+   "id": "wraith",
+   "name": "The Wraith",
+   "aliases": [
+    "philip"
+   ]
+  },
+  {
+   "id": "hillbilly",
+   "name": "The Hillbilly",
+   "aliases": [
+    "billy"
+   ]
+  },
+  {
+   "id": "nurse",
+   "name": "The Nurse",
+   "aliases": [
+    "sally"
+   ]
+  },
+  {
+   "id": "shape",
+   "name": "The Shape",
+   "aliases": [
+    "myers",
+    "michael"
+   ]
+  },
+  {
+   "id": "hag",
+   "name": "The Hag",
+   "aliases": [
+    "lisa"
+   ]
+  },
+  {
+   "id": "doctor",
+   "name": "The Doctor",
+   "aliases": [
+    "doc",
+    "herman"
+   ]
+  },
+  {
+   "id": "huntress",
+   "name": "The Huntress",
+   "aliases": [
+    "anna"
+   ]
+  },
+  {
+   "id": "cannibal",
+   "name": "The Cannibal",
+   "aliases": [
+    "bubba",
+    "leatherface"
+   ]
+  },
+  {
+   "id": "nightmare",
+   "name": "The Nightmare",
+   "aliases": [
+    "freddy"
+   ]
+  },
+  {
+   "id": "pig",
+   "name": "The Pig",
+   "aliases": [
+    "amanda"
+   ]
+  },
+  {
+   "id": "clown",
+   "name": "The Clown",
+   "aliases": [
+    "kenneth"
+   ]
+  },
+  {
+   "id": "spirit",
+   "name": "The Spirit",
+   "aliases": [
+    "rin"
+   ]
+  },
+  {
+   "id": "legion",
+   "name": "The Legion",
+   "aliases": [
+    "frank"
+   ]
+  },
+  {
+   "id": "plague",
+   "name": "The Plague",
+   "aliases": [
+    "adiris"
+   ]
+  },
+  {
+   "id": "ghostface",
+   "name": "The Ghost Face",
+   "aliases": [
+    "gf",
+    "ghosty"
+   ]
+  },
+  {
+   "id": "demogorgon",
+   "name": "The Demogorgon",
+   "aliases": [
+    "demo"
+   ]
+  },
+  {
+   "id": "oni",
+   "name": "The Oni",
+   "aliases": [
+    "kazan"
+   ]
+  },
+  {
+   "id": "deathslinger",
+   "name": "The Deathslinger",
+   "aliases": [
+    "slinger"
+   ]
+  },
+  {
+   "id": "executioner",
+   "name": "The Executioner",
+   "aliases": [
+    "pyramidhead",
+    "ph"
+   ]
+  },
+  {
+   "id": "blight",
+   "name": "The Blight",
+   "aliases": [
+    "talbot"
+   ]
+  },
+  {
+   "id": "twins",
+   "name": "The Twins",
+   "aliases": [
+    "charlotte",
+    "victor"
+   ]
+  },
+  {
+   "id": "trickster",
+   "name": "The Trickster",
+   "aliases": [
+    "ji-woon"
+   ]
+  },
+  {
+   "id": "nemesis",
+   "name": "The Nemesis",
+   "aliases": [
+    "nemi"
+   ]
+  },
+  {
+   "id": "cenobite",
+   "name": "The Cenobite",
+   "aliases": [
+    "pinhead"
+   ]
+  },
+  {
+   "id": "artist",
+   "name": "The Artist",
+   "aliases": [
+    "carmina"
+   ]
+  },
+  {
+   "id": "onryo",
+   "name": "The Onryō",
+   "aliases": [
+    "sadako"
+   ]
+  },
+  {
+   "id": "dredge",
+   "name": "The Dredge",
+   "aliases": []
+  },
+  {
+   "id": "mastermind",
+   "name": "The Mastermind",
+   "aliases": [
+    "wesker"
+   ]
+  },
+  {
+   "id": "knight",
+   "name": "The Knight",
+   "aliases": [
+    "tarhos"
+   ]
+  },
+  {
+   "id": "skullmerchant",
+   "name": "The Skull Merchant",
+   "aliases": [
+    "sm"
+   ]
+  },
+  {
+   "id": "singularity",
+   "name": "The Singularity",
+   "aliases": [
+    "singu"
+   ]
+  },
+  {
+   "id": "xenomorph",
+   "name": "The Xenomorph",
+   "aliases": [
+    "xeno",
+    "alien"
+   ]
+  },
+  {
+   "id": "goodguy",
+   "name": "The Good Guy",
+   "aliases": [
+    "chucky"
+   ]
+  },
+  {
+   "id": "unknown",
+   "name": "The Unknown",
+   "aliases": []
+  },
+  {
+   "id": "lich",
+   "name": "The Lich",
+   "aliases": [
+    "vecna"
+   ]
+  },
+  {
+   "id": "darklord",
+   "name": "The Dark Lord",
+   "aliases": [
+    "dracula",
+    "drac"
+   ]
+  },
+  {
+   "id": "houndmaster",
+   "name": "The Houndmaster",
+   "aliases": [
+    "portia"
+   ]
+  },
+  {
+   "id": "ghoul",
+   "name": "The Ghoul",
+   "aliases": [
+    "kaneki"
+   ]
+  },
+  {
+   "id": "animatronic",
+   "name": "The Animatronic",
+   "aliases": [
+    "springtrap"
+   ]
+  },
+  {
+   "id": "krasue",
+   "name": "The Krasue",
+   "aliases": []
+  },
+  {
+   "id": "first",
+   "name": "The First",
+   "aliases": [
+    "henry",
+    "creel"
+   ]
+  },
+  {
+   "id": "judgement",
+   "name": "The Judgement",
+   "aliases": [
+    "judgment"
+   ]
+  },
+  {
+   "id": "art_clown",
+   "name": "Art the Clown",
+   "aliases": [
+    "art",
+    "terrifier"
+   ]
+  }
+ ],
+ "festive": [
+  {
+   "id": "christmas",
+   "name": "Christmas",
+   "category": "festival",
+   "tags": [
+    "xmas",
+    "santa",
+    "winter",
+    "snow",
+    "gifts",
+    "holiday",
+    "december"
+   ]
+  },
+  {
+   "id": "diwali",
+   "name": "Diwali",
+   "category": "festival",
+   "tags": [
+    "deepavali",
+    "lights",
+    "diya",
+    "rangoli",
+    "fireworks",
+    "india",
+    "hindu"
+   ]
+  },
+  {
+   "id": "holi",
+   "name": "Holi",
+   "category": "festival",
+   "tags": [
+    "colours",
+    "colors",
+    "gulal",
+    "spring",
+    "india",
+    "paint"
+   ]
+  },
+  {
+   "id": "newyear",
+   "name": "New Year",
+   "category": "festival",
+   "tags": [
+    "new year",
+    "countdown",
+    "nye",
+    "midnight",
+    "champagne",
+    "fireworks",
+    "january"
+   ]
+  },
+  {
+   "id": "easter",
+   "name": "Easter",
+   "category": "festival",
+   "tags": [
+    "bunny",
+    "eggs",
+    "spring",
+    "chicks",
+    "pastel"
+   ]
+  },
+  {
+   "id": "eid",
+   "name": "Eid",
+   "category": "festival",
+   "tags": [
+    "eid mubarak",
+    "ramadan",
+    "moon",
+    "lanterns",
+    "islam",
+    "celebration"
+   ]
+  },
+  {
+   "id": "heist-city",
+   "name": "Heist City",
+   "category": "gaming",
+   "tags": [
+    "open world",
+    "crime",
+    "heist",
+    "cars",
+    "money",
+    "neon",
+    "city"
+   ]
+  },
+  {
+   "id": "fog-escape",
+   "name": "Escaped the Fog",
+   "category": "gaming",
+   "tags": [
+    "horror",
+    "survival",
+    "fog",
+    "killer",
+    "escape",
+    "scary",
+    "asymmetric"
+   ]
+  },
+  {
+   "id": "night-survived",
+   "name": "Survived the Night",
+   "category": "gaming",
+   "tags": [
+    "horror",
+    "zombie",
+    "survival",
+    "undead",
+    "scary"
+   ]
+  },
+  {
+   "id": "storm-victory",
+   "name": "Storm Victory",
+   "category": "gaming",
+   "tags": [
+    "battle royale",
+    "victory",
+    "storm",
+    "loot",
+    "cartoon",
+    "win"
+   ]
+  },
+  {
+   "id": "airdrop",
+   "name": "Air Drop Winner",
+   "category": "gaming",
+   "tags": [
+    "battle royale",
+    "airdrop",
+    "crate",
+    "military",
+    "winner",
+    "squad"
+   ]
+  },
+  {
+   "id": "frontline",
+   "name": "Frontline Victory",
+   "category": "gaming",
+   "tags": [
+    "war",
+    "military",
+    "shooter",
+    "fps",
+    "jets",
+    "explosions",
+    "battle"
+   ]
+  },
+  {
+   "id": "star-command",
+   "name": "Star Command",
+   "category": "gaming",
+   "tags": [
+    "space",
+    "sci-fi",
+    "ships",
+    "lasers",
+    "fleet",
+    "shooter"
+   ]
+  },
+  {
+   "id": "block-builder",
+   "name": "Block Builder",
+   "category": "gaming",
+   "tags": [
+    "sandbox",
+    "blocks",
+    "building",
+    "crafting",
+    "survival",
+    "voxel"
+   ]
+  },
+  {
+   "id": "clutch-ace",
+   "name": "Clutch Ace",
+   "category": "gaming",
+   "tags": [
+    "tactical",
+    "shooter",
+    "fps",
+    "clutch",
+    "ace",
+    "esports"
+   ]
+  },
+  {
+   "id": "match-mvp",
+   "name": "Match MVP",
+   "category": "gaming",
+   "tags": [
+    "hero shooter",
+    "mvp",
+    "shooter",
+    "esports",
+    "win"
+   ]
+  },
+  {
+   "id": "golazo",
+   "name": "Golazo",
+   "category": "gaming",
+   "tags": [
+    "football",
+    "soccer",
+    "sports",
+    "goal",
+    "stadium"
+   ]
+  },
+  {
+   "id": "boost-goal",
+   "name": "Boost Goal",
+   "category": "gaming",
+   "tags": [
+    "car soccer",
+    "cars",
+    "sports",
+    "goal",
+    "boost",
+    "esports"
+   ]
+  },
+  {
+   "id": "finish-line",
+   "name": "Finish Line",
+   "category": "gaming",
+   "tags": [
+    "racing",
+    "cars",
+    "speed",
+    "race",
+    "win"
+   ]
+  },
+  {
+   "id": "level-up",
+   "name": "Level Up",
+   "category": "gaming",
+   "tags": [
+    "rpg",
+    "fantasy",
+    "magic",
+    "level",
+    "mmo"
+   ]
+  },
+  {
+   "id": "boss-down",
+   "name": "Boss Defeated",
+   "category": "gaming",
+   "tags": [
+    "dark fantasy",
+    "soulslike",
+    "boss",
+    "rpg",
+    "fantasy"
+   ]
+  },
+  {
+   "id": "high-score",
+   "name": "High Score",
+   "category": "gaming",
+   "tags": [
+    "arcade",
+    "retro",
+    "pixel",
+    "8-bit",
+    "coins",
+    "classic"
+   ]
+  }
+ ]
+}

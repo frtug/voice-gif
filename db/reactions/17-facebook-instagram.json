@@ -1,0 +1,10 @@
+{"title": "Facebook & Instagram", "platform": "meta", "platformName": "Facebook / Instagram", "icon": "📘",
+  "reactions": [
+    {"id": "stars", "caption": "THANKS FOR THE STARS", "emoji": "⭐", "gif": "", "chat": "SEND A STAR ⭐", "keywords": ["thanks for the stars", "send stars", "sent stars", "facebook stars"], "examples": ["thank you for the stars"]},
+    {"id": "top-fan", "caption": "TOP FAN", "emoji": "🏅", "gif": "", "chat": "", "keywords": ["top fan", "top fans", "top fan badge"], "examples": ["you're my top fan for real"]},
+    {"id": "share-timeline", "caption": "SHARE IT", "emoji": "🔁", "gif": "", "chat": "SHARE 🔁", "keywords": ["share to your timeline", "share the stream", "share this stream", "share to your story"], "examples": ["share the stream on your timeline"]},
+    {"id": "follow-page", "caption": "FOLLOW THE PAGE", "emoji": "📘", "gif": "", "chat": "", "keywords": ["follow the page", "like the page", "facebook page", "gaming page"], "examples": ["follow the page so you get notified"]},
+    {"id": "ig-badges", "caption": "INSTAGRAM BADGES", "emoji": "💗", "gif": "", "chat": "", "keywords": ["instagram badges", "ig badges", "thanks for the badges", "buy a badge"], "examples": ["thanks for the badges on instagram"]},
+    {"id": "ig-live", "caption": "INSTA LIVE", "emoji": "📸", "gif": "", "chat": "", "keywords": ["instagram live", "insta live", "ig live", "add to the live"], "examples": ["i'm on instagram live too"]}
+  ]
+}

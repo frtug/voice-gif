@@ -1,0 +1,14 @@
+{"title": "Twitch", "platform": "twitch", "platformName": "Twitch", "icon": "💜",
+  "reactions": [
+    {"id": "bits", "caption": "THANKS FOR THE BITS", "emoji": "💎", "gif": "", "chat": "CHEER IF YOU CAN 💎", "keywords": ["bits", "thanks for the bits", "thank you for the bits", "cheered", "cheer bits", "bit donation"], "examples": ["someone just dropped a hundred bits on me"]},
+    {"id": "hype-train", "caption": "HYPE TRAIN!", "emoji": "🚂", "gif": "", "chat": "ALL ABOARD 🚂🚂🚂", "keywords": ["hype train", "hype train level", "choo choo", "the train is going", "level five hype train"], "examples": ["the hype train just started let's keep it going"]},
+    {"id": "prime", "caption": "FREE SUB WITH PRIME", "emoji": "👑", "gif": "", "chat": "USE YOUR PRIME SUB 👑", "keywords": ["prime sub", "twitch prime", "prime gaming", "sub with prime", "free sub with prime", "amazon prime"], "examples": ["if you have amazon you get a free sub every month"]},
+    {"id": "channel-points", "caption": "CHANNEL POINTS", "emoji": "🪙", "gif": "", "chat": "REDEEM SOMETHING 🪙", "keywords": ["channel points", "redeem", "redeemed", "redemption", "use your points", "points redemption"], "examples": ["someone redeemed hydrate with their points"]},
+    {"id": "prediction", "caption": "PREDICTION TIME", "emoji": "🔮", "gif": "", "chat": "BELIEVE OR DOUBT? 🔮", "keywords": ["prediction", "predictions", "bet your points", "believers", "doubters", "start a prediction"], "examples": ["put your points on whether i win this round"]},
+    {"id": "vip", "caption": "NEW VIP", "emoji": "💎", "gif": "", "chat": "", "keywords": ["vip", "new vip", "you're a vip", "vip badge"], "examples": ["i'm giving you the vip badge"]},
+    {"id": "drops", "caption": "DROPS ENABLED", "emoji": "🎁", "gif": "", "chat": "", "keywords": ["twitch drops", "drops enabled", "drops are on", "drops are live"], "examples": ["you can get free in game items just by watching"]},
+    {"id": "chat-modes", "caption": "SLOW MODE ON", "emoji": "🐢", "gif": "", "chat": "", "keywords": ["slow mode", "emote only", "emote only mode", "sub only mode", "followers only mode", "follower only"], "examples": ["i turned on slow mode chat is moving too fast"]},
+    {"id": "affiliate", "caption": "AFFILIATE / PARTNER", "emoji": "🏅", "gif": "", "chat": "LET'S GOOO 🏅", "keywords": ["affiliate", "we made affiliate", "made partner", "twitch partner", "path to partner"], "examples": ["we finally hit all the requirements for partner"]},
+    {"id": "hype-chat", "caption": "HYPE CHAT", "emoji": "📌", "gif": "", "chat": "", "keywords": ["hype chat", "pinned message", "pinned chat"], "examples": ["thank you for the hype chat it's pinned at the top"]}
+  ]
+}
