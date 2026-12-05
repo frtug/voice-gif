@@ -27,8 +27,10 @@ function status() {
 }
 
 // wav: Buffer (16 kHz mono 16-bit WAV). Returns { text, ms, dropped?, audioSec }.
-async function transcribe(wav, { model, language, prompt } = {}) {
-  if (!key()) {
+// apiKey: a user's own Groq key (hosted app); falls back to .env.
+async function transcribe(wav, { model, language, prompt, apiKey } = {}) {
+  const k = apiKey || key();
+  if (!k) {
     const e = new Error('Groq key missing: add GROQ_WHISPER_API_KEY to .env and restart npm start');
     e.status = 401; throw e;
   }
@@ -42,7 +44,7 @@ async function transcribe(wav, { model, language, prompt } = {}) {
 
   const t0 = Date.now();
   const res = await fetch(`${BASE}/audio/transcriptions`, {
-    method: 'POST', headers: { Authorization: `Bearer ${key()}` }, body: form,
+    method: 'POST', headers: { Authorization: `Bearer ${k}` }, body: form,
     signal: AbortSignal.timeout(15000),
   });
   if (!res.ok) {

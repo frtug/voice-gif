@@ -16,8 +16,10 @@ let Anthropic = null;
 let client = null;
 let loadError = null;
 
-async function getClient() {
-  if (client) return client;
+const keyedClients = new Map(); // apiKey -> client (hosted app: each user's own key)
+async function getClient(apiKey) {
+  if (apiKey && keyedClients.has(apiKey)) return keyedClients.get(apiKey);
+  if (!apiKey && client) return client;
   if (!Anthropic) {
     try {
       Anthropic = (await import('@anthropic-ai/sdk')).default;
@@ -25,6 +27,12 @@ async function getClient() {
       loadError = 'Anthropic SDK not installed. Run: npm install';
       throw new Error(loadError);
     }
+  }
+  if (apiKey) {
+    const c = new Anthropic({ apiKey, maxRetries: 1, timeout: 15_000 });
+    if (keyedClients.size > 200) keyedClients.clear();
+    keyedClients.set(apiKey, c);
+    return c;
   }
   client = new Anthropic({ maxRetries: 1, timeout: 15_000 });
   return client;
@@ -65,14 +73,14 @@ function buildSystem(catalog) {
   ].join('\n');
 }
 
-async function classify({ text, context = [], catalog = [], model }) {
+async function classify({ text, context = [], catalog = [], model, apiKey }) {
   if (!text || !catalog.length) return { reaction: 'none', confidence: 'low' };
-  if (!status().hasKey) {
+  if (!apiKey && !status().hasKey) {
     const e = new Error('No API key: add ANTHROPIC_API_KEY to .env and restart npm start');
     e.friendly = 401;
     throw e;
   }
-  const c = await getClient();
+  const c = await getClient(apiKey);
   const ids = [...new Set(catalog.map((t) => t.id))];
   const t0 = Date.now();
 

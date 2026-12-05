@@ -1,4 +1,42 @@
-# Voice GIF — voice-reactive GIF overlay for streaming
+# Voice GIF
+
+> **Branch `prod` = the web version** (Vercel + Supabase, runs in any Chrome/Edge, no install).
+> Branch `main` = the desktop version (`npm start`, everything on your computer).
+
+## Web version (prod)
+
+- **Speech runs in the browser:** Chrome's speech recognition plus a Whisper model (40–80 MB, downloaded once and cached). A Groq key is optional.
+- **Sign-in** uses the same Supabase project as Realm Explorer (Google, Twitch, email). Signed in, you get:
+  - settings saved to your account
+  - your own uploaded GIFs
+  - a private OBS link
+  - Realm Explorer voice commands (map, chase timer, killer streak, celebrations) with no control key
+- **Signed out,** the app still works, with settings kept in this browser.
+- **Meme images** use the app's GIPHY/Tenor keys on the server, shared by everyone.
+- **Personal Groq / Claude / Gemini / NVIDIA keys** are optional. They're saved per account and only the server can read them (Settings → Advanced).
+
+| Piece | Where |
+|---|---|
+| Control page | `public/control.html`, `public/control.js` (logic), `public/app/backend.js` (Supabase + functions), `public/app/settings.js` (pop-up, account, OBS link, uploads, keys) |
+| OBS overlay | `public/overlay.html?key=<your overlay key>`: Supabase Realtime channel `voice-gif:<key>` |
+| Server functions | `api/meme-media.js`, `api/stt.js`, `api/ai-classify.js` (reuse `memes.js`, `stt.js`, `providers.js`, `claude.js`) |
+| Database | `supabase/voice_gif.sql` (settings, overlay key, private keys, GIF storage). Realm Explorer's `supabase/voice_control.sql` adds `voice_control_me()` |
+| Build | `npm run build` → `public/library.json`, `realm-catalog.json`, `app/default-config.json`, `app/gifs.json`, `app/env.js` |
+
+**Run it locally:** `npm run dev:web` → http://localhost:3220. It reads `SUPABASE_*` or `REALM_SUPABASE_*` from `.env`.
+
+### Deploy (once)
+1. **Supabase** (Realm Explorer's project) → SQL editor: run Realm Explorer's latest `supabase/voice_control.sql`, then this repo's `supabase/voice_gif.sql`. Both are safe to re-run.
+2. **Supabase → Authentication → URL Configuration:** add `https://<your-project>.vercel.app/**` to Redirect URLs, so Google/Twitch sign-in returns to the app.
+3. **Vercel → Add New → Project:** import this GitHub repo.
+   - Framework: **Other**. The build settings come from `vercel.json`.
+   - Settings → Git → **Production Branch: `prod`**.
+   - Environment variables:
+     - `SUPABASE_URL`, `SUPABASE_ANON_KEY`: Realm Explorer's public values
+     - `SUPABASE_SERVICE_ROLE_KEY`: server only; reads users' saved AI keys
+     - `GIPHY_API_KEY` and/or `TENOR_API_KEY`: meme images for everyone (Imgflip works without a key)
+4. Open the `*.vercel.app` URL, sign in, press **Copy** under the overlay, and paste the link into an OBS Browser Source (1920 × 1080).
+
 
 Talk normally → shows your **talking** GIF. Silent → **idle** GIF. Say a keyword ("death", "hello", "let's go"…) → that keyword's GIF plays for a few seconds, then it goes back to talking/idle.
 

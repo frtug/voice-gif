@@ -4,3 +4,8 @@
 node_modules/
 .DS_Store
 .vercel
+public/library.json
+public/realm-catalog.json
+public/app/env.js
+public/app/default-config.json
+public/app/gifs.json

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node scripts/build-web.mjs",
+  "outputDirectory": "public",
+  "installCommand": "npm install --omit=dev",
+  "rewrites": [
+    {
+      "source": "/overlay",
+      "destination": "/overlay.html"
+    },
+    {
+      "source": "/",
+      "destination": "/control.html"
+    }
+  ],
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 20,
+      "includeFiles": "db/meme-media.json"
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self)"
+        }
+      ]
+    },
+    {
+      "source": "/gifs/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
+  ]
+}

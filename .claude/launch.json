@@ -13,14 +13,32 @@
     {
       "name": "voice-gif-test",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "PORT=3211 npm start"],
+      "runtimeArgs": [
+        "-c",
+        "PORT=3211 npm start"
+      ],
       "port": 3211
     },
     {
       "name": "live-whisper",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "live-whisper"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--directory",
+        "live-whisper"
+      ],
       "port": 8765
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:web"
+      ],
+      "port": 3220
     }
   ]
 }

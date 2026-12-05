@@ -4,9 +4,14 @@
   "private": true,
   "description": "Voice-reactive GIF overlay for OBS / streaming tools",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js"
+    "start": "node --env-file-if-exists=.env server.js",
+    "build": "node scripts/build-web.mjs",
+    "dev:web": "node scripts/build-web.mjs && node --env-file-if-exists=.env scripts/dev-web.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.5.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

@@ -65,6 +65,7 @@
     #debug { position: fixed; left: 8px; top: 8px; font: 12px system-ui; color: #fff; z-index: 3;
       background: rgba(0,0,0,.6); padding: 2px 8px; border-radius: 99px; display: none; }
   </style>
+  <script src="app/env.js"></script>
 </head>
 <body>
   <div id="stage"></div>
@@ -320,16 +321,54 @@
     }
 
     addEventListener('resize', layoutAll);
-    fetch('/api/config').then((r) => r.json()).then(applyConfig).catch(() => {});
-    // Preload GIFs from the reaction library too, so they appear instantly
-    fetch('/api/library').then((r) => r.json())
-      // (meme packs are skipped: hundreds of GIFs load on demand instead)
+    // Preload GIFs from the reaction library, so they appear instantly
+    // (meme packs are skipped: hundreds of GIFs load on demand instead)
+    fetch('/library.json').then((r) => r.json())
       .then((cats) => cats.forEach((c) => !c.meme && c.reactions.forEach((r) => getImg(r.gif))))
       .catch(() => {});
 
-    const es = new EventSource('/events');
-    es.addEventListener('state', (e) => render(JSON.parse(e.data)));
-    es.addEventListener('config', (e) => applyConfig(JSON.parse(e.data)));
+    // Where the picture comes from:
+    //   ?preview=1  the preview inside the control page (same browser, no network)
+    //   ?key=…      OBS: your private overlay key, live over Supabase Realtime
+    const where = new URLSearchParams(location.search);
+    const overlayKey = where.get('key');
+    function notice(text) {
+      document.body.insertAdjacentHTML('beforeend',
+        `<p style="position:fixed;inset:auto 0 40%;text-align:center;font:600 22px system-ui;color:#fff;text-shadow:0 2px 6px #000">${text}</p>`);
+    }
+    if (where.has('preview')) {
+      const bc = new BroadcastChannel('voice-gif-preview');
+      bc.onmessage = (e) => {
+        if (e.data?.type === 'state') render(e.data.state);
+        else if (e.data?.type === 'config') applyConfig(e.data.config);
+      };
+      bc.postMessage({ type: 'hello' });
+    } else if (!/^[0-9a-f-]{36}$/i.test(overlayKey || '')) {
+      notice('Open Voice GIF, sign in and copy your OBS link.');
+    } else {
+      (async () => {
+        const env = window.VOICE_GIF_ENV || {};
+        const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+        const sb = createClient(env.supabaseUrl, env.supabaseAnonKey, { auth: { persistSession: false } });
+        const loadSettings = async () => {
+          const { data } = await sb.rpc('voice_gif_by_key', { p_key: overlayKey });
+          if (data?.config) applyConfig(data.config);
+          return data;
+        };
+        if (!(await loadSettings())) { notice('This overlay link is no longer valid. Copy it again from Voice GIF.'); return; }
+        const channel = sb.channel(`voice-gif:${overlayKey}`, { config: { broadcast: { self: false } } });
+        channel
+          .on('broadcast', { event: 'state' }, ({ payload }) => render(payload))
+          .on('broadcast', { event: 'config' }, ({ payload }) => payload?.config && applyConfig(payload.config))
+          .on('broadcast', { event: 'revoked' }, () => notice('This overlay link was reset. Copy the new one from Voice GIF.'))
+          .subscribe((status) => {
+            // Ask the control page for what's on screen right now.
+            if (status === 'SUBSCRIBED') channel.send({ type: 'broadcast', event: 'hello', payload: {} });
+          });
+        // Catch up after sleep / network drops.
+        setInterval(loadSettings, 5 * 60 * 1000);
+      })().catch((err) => notice('Could not connect: ' + err.message));
+    }
   </script>
 </body>
 </html>

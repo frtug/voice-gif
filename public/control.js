@@ -1,5 +1,6 @@
 // Control page: runs in Chrome/Edge. Listens to the mic, decides what the overlay shows,
-// and pushes that state to the local server, which relays it to the OBS overlay.
+// and pushes that state to the OBS overlay. On the web, app/backend.js answers the /api/* calls
+// below (Supabase, Vercel functions); with the desktop app, server.js does.
 //
 // Two signals, combined:
 //  1. Volume (Web Audio, ~60fps)  -> idle vs talking. Instant, no network.
@@ -304,6 +305,7 @@ function setClaude(text, cls) {
 async function saveConfig() {
   const res = await fetch('/api/config', { method: 'POST', body: JSON.stringify(config) });
   $('#saveMsg').textContent = res.ok ? `Saved ${new Date().toLocaleTimeString()}` : 'Save failed';
+  if (!res.ok) { try { logEvent('settings: ' + (await res.json()).error); } catch {} }
 }
 
 async function loadGifList() {
@@ -831,7 +833,7 @@ async function loadRealm() {
   } catch { realmInfo = { ready: false, missing: ['server'] }; }
   const el = $('#realmStatus');
   if (!config.realmCommands) { el.textContent = 'commands: off'; el.className = 'pill'; return; }
-  el.textContent = realmInfo.ready ? `connected · ${realmCatalog.maps.length} maps · ${realmCatalog.killers.length} killers · ${(realmCatalog.festive || []).length} celebrations` : `not connected: add ${realmInfo.missing.join(', ')} to .env`;
+  el.textContent = realmInfo.ready ? `connected · ${realmCatalog.maps.length} maps · ${realmCatalog.killers.length} killers · ${(realmCatalog.festive || []).length} celebrations` : realmInfo.missing?.includes('sign-in') ? 'Realm Explorer: sign in' : `not connected: ${(realmInfo.missing || []).join(', ')}`;
   el.className = 'pill ' + (realmInfo.ready ? 'on' : 'bad');
 }
 function realmLog(text, ok = true) {
@@ -1188,7 +1190,7 @@ function renderLibrary() {
   renderPlatforms();
   root.innerHTML = '';
   const total = library.reduce((n, c) => n + c.reactions.length, 0);
-  $('#libCount').textContent = `${library.length} categories · ${total} reactions · db/reactions/`;
+  $('#libCount').textContent = `${library.length} categories · ${total} reactions`;
   for (const cat of library) {
     const det = document.createElement('details');
     det.className = 'libcat';
@@ -1305,9 +1307,8 @@ $('#lang').onchange = (e) => {
   if (listening) { try { rec.stop(); } catch {} } // onend restarts with new lang
   if (rec) rec.lang = config.lang;
 };
-$('#overlayUrl').textContent = `${location.origin}/overlay`;
 $('#preview').src = '/overlay?preview=1';
 
 loadConfig();
 loadGifList();
-if (!SR) setStatus('No Chrome speech recognition here: pick “Groq Whisper only” as the speech engine');
+if (!SR) setStatus('No Chrome speech here: Settings → Advanced → Engine → Whisper only');

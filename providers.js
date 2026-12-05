@@ -72,10 +72,10 @@ function extractJSON(text) {
   return null;
 }
 
-async function classifyOpenAICompat(providerId, { text, context = [], catalog = [], model }) {
+async function classifyOpenAICompat(providerId, { text, context = [], catalog = [], model, apiKey }) {
   const p = PRESETS[providerId];
   const baseURL = (process.env[p.baseURLEnv] || p.baseURL || '').replace(/\/+$/, '');
-  const key = process.env[p.keyEnv];
+  const key = apiKey || process.env[p.keyEnv];
   const useModel = model || p.defaultModel;
   if (!baseURL) throw httpError(400, `Set ${p.baseURLEnv} in .env`);
   if (!useModel) throw httpError(400, `Choose a model for ${p.label}`);
