@@ -87,12 +87,13 @@ async function classify({ text, context = [], catalog = [], model, apiKey }) {
   const recent = context.slice(-2).filter(Boolean);
   const userText = (recent.length ? `Earlier: ${recent.map((s) => `"${s}"`).join(' ')}\n` : '') + `Latest sentence: "${text}"`;
 
+  const useModel = model || DEFAULT_MODEL;
   const response = await c.beta.messages.create({
-    model: model || DEFAULT_MODEL,
+    model: useModel,
     max_tokens: 2048,
     // Refusal fallback: if a safety classifier declines, the API re-runs on a fallback model.
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
+    // Offered on Opus / Sonnet 5.5 (and Fable), not on Haiku.
+    ...(/^claude-(opus|sonnet|fable)/.test(useModel) ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } : {}),
     output_config: {
       effort: 'low', // a quick classification; keeps latency and cost down
       format: {

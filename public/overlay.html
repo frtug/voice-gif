@@ -323,7 +323,7 @@
     addEventListener('resize', layoutAll);
     // Preload GIFs from the reaction library, so they appear instantly
     // (meme packs are skipped: hundreds of GIFs load on demand instead)
-    fetch('/library.json').then((r) => r.json())
+    fetch('library.json').then((r) => r.json())
       .then((cats) => cats.forEach((c) => !c.meme && c.reactions.forEach((r) => getImg(r.gif))))
       .catch(() => {});
 
@@ -348,6 +348,8 @@
     } else {
       (async () => {
         const env = window.VOICE_GIF_ENV || {};
+        // Inside Realm Explorer the public Supabase settings come from its server.
+        if (env.envUrl && !env.supabaseUrl) Object.assign(env, await (await fetch(env.envUrl)).json());
         const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
         const sb = createClient(env.supabaseUrl, env.supabaseAnonKey, { auth: { persistSession: false } });
         const loadSettings = async () => {

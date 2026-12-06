@@ -10,7 +10,10 @@
   // ---------- pop-ups ----------
   const settings = $('#settings');
   const auth = $('#authDialog');
-  function openDialog(d) { if (!d.open) d.showModal(); }
+  function openDialog(d) {
+    if (d === auth && app.signInUrl) { location.href = app.signInUrl; return; } // Realm Explorer signs you in
+    if (!d.open) d.showModal();
+  }
   for (const d of [settings, auth]) {
     d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); // click outside closes
     $$('[data-close]', d).forEach((b) => (b.onclick = () => d.close()));
@@ -25,6 +28,12 @@
   $('#openSettings').onclick = () => openDialog(settings);
   $('#realmStatus').onclick = () => { showTab('realm'); openDialog(settings); };
   $('#realmStatus').style.cursor = 'pointer';
+
+  // Inside Realm Explorer: a way back to the rest of the site.
+  if (app.signInUrl) {
+    const home = Object.assign(document.createElement('a'), { href: '/', className: 'home-link', textContent: '← Realm Archive' });
+    $('.brand').append(home);
+  }
 
   // ---------- account ----------
   const accountBtn = $('#accountBtn');
@@ -202,7 +211,7 @@
   app.ready.then(() => {
     renderAccount();
     // First visit while signed out: say hello once.
-    if (!app.user() && app.hasOnline() && !localStorage.getItem('voice-gif:welcomed')) {
+    if (!app.user() && app.hasOnline() && !app.signInUrl && !localStorage.getItem('voice-gif:welcomed')) {
       localStorage.setItem('voice-gif:welcomed', '1');
       openDialog(auth);
     }

@@ -25,7 +25,15 @@
 
 **Run it locally:** `npm run dev:web` → http://localhost:3220. It reads `SUPABASE_*` or `REALM_SUPABASE_*` from `.env`.
 
-### Deploy (once)
+### Inside Realm Explorer (dbd.cabon.in/voice/) — the main way to run it
+Realm Explorer serves this app at `/voice/` (🎙️ **Voice** in its header). It's the same site, so the same sign-in: there's no separate login, and **Sign in** opens Realm Explorer's own sign-in, then comes back.
+
+1. `node scripts/export-realm.mjs` builds this app and copies `public/` into `realm-explorer/public/voice/`. Run it after every change here, then commit in Realm Explorer.
+2. Realm Explorer runs the server functions itself (`src/server/voice-gif.ts`, `src/routes/api/voice/*`): `/api/voice/env`, `meme-media`, `stt`, `ai-classify`.
+3. **Supabase SQL editor:** run Realm Explorer's `supabase/voice_control.sql`, then this repo's `supabase/voice_gif.sql`.
+4. **Realm Explorer's Vercel project → Environment Variables:** `SUPABASE_SERVICE_ROLE_KEY` (server only), plus `GIPHY_API_KEY` and/or `TENOR_API_KEY`. The Supabase URL and anon key are Realm Explorer's own.
+
+### Deploy on its own (optional)
 1. **Supabase** (Realm Explorer's project) → SQL editor: run Realm Explorer's latest `supabase/voice_control.sql`, then this repo's `supabase/voice_gif.sql`. Both are safe to re-run.
 2. **Supabase → Authentication → URL Configuration:** add `https://<your-project>.vercel.app/**` to Redirect URLs, so Google/Twitch sign-in returns to the app.
 3. **Vercel → Add New → Project:** import this GitHub repo.

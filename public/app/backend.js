@@ -11,6 +11,9 @@
 // Load order: app/env.js → app/backend.js → control.js.
 (function () {
   const ENV = window.VOICE_GIF_ENV || {};
+  // Paths are relative to the page, so the app works at / and inside Realm Explorer at /voice/.
+  const API = ENV.apiBase || '/api'; // the server functions (Realm Explorer: /api/voice)
+  const here = (path) => new URL(path, document.baseURI).href;
   const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
   const BUCKET = 'voice-gif-media';
   const LOCAL_CONFIG = 'voice-gif:config';
@@ -33,6 +36,10 @@
 
   // ---------- Supabase + sign-in ----------
   const ready = (async () => {
+    // Inside Realm Explorer the public Supabase settings come from its server (/api/voice/env).
+    if (ENV.envUrl && !ENV.supabaseUrl) {
+      try { Object.assign(ENV, await (await origFetch(ENV.envUrl)).json()); } catch (err) { console.warn('Voice GIF: settings not loaded', err); }
+    }
     if (!ENV.supabaseUrl || !ENV.supabaseAnonKey) { console.warn('Voice GIF: no Supabase settings, running signed out'); return; }
     const { createClient } = await import(SUPABASE_JS);
     sb = createClient(ENV.supabaseUrl, ENV.supabaseAnonKey, {
@@ -76,7 +83,7 @@
   // ---------- settings ----------
   let defaultsCache = null;
   async function defaults() {
-    defaultsCache ||= await (await origFetch('/app/default-config.json')).json();
+    defaultsCache ||= await (await origFetch(here('app/default-config.json'))).json();
     return structuredClone(defaultsCache);
   }
   const readLocal = () => { try { return JSON.parse(localStorage.getItem(LOCAL_CONFIG) || 'null'); } catch { return null; } };
@@ -211,8 +218,8 @@
   const ROUTES = {
     '/api/config': async (url, init) => (init.method === 'POST' ? saveConfig(JSON.parse(init.body)) : loadConfig()),
     '/api/state': async (url, init) => { sendState(JSON.parse(init.body)); return new Response(null, { status: 204 }); },
-    '/api/library': () => origFetch('/library.json'),
-    '/api/gifs': async () => [...(await (await origFetch('/app/gifs.json')).json()), ...(await listUploads()).map((f) => f.url)],
+    '/api/library': () => origFetch(here('library.json')),
+    '/api/gifs': async () => [...(await (await origFetch(here('app/gifs.json'))).json()), ...(await listUploads()).map((f) => f.url)],
     '/api/gifinfo': (url) => gifInfo(url.searchParams.get('src') || ''),
 
     '/api/ai/status': async () => {
@@ -225,7 +232,7 @@
       }
       return out;
     },
-    '/api/ai/classify': async (url, init) => callFunction('/api/ai-classify', JSON.parse(init.body)),
+    '/api/ai/classify': async (url, init) => callFunction(`${API}/ai-classify`, JSON.parse(init.body)),
 
     '/api/stt/status': async () => {
       await ready;
@@ -235,11 +242,11 @@
     },
     '/api/stt': async (url, init) => {
       const q = url.searchParams;
-      return callFunction('/api/stt', { wav: await toBase64(init.body), model: q.get('model') || '', lang: q.get('lang') || '', prompt: q.get('prompt') || '' });
+      return callFunction(`${API}/stt`, { wav: await toBase64(init.body), model: q.get('model') || '', lang: q.get('lang') || '', prompt: q.get('prompt') || '' });
     },
 
     '/api/realm/status': async () => { await ready; return { ready: !!user(), missing: user() ? [] : ['sign-in'] }; },
-    '/api/realm/catalog': () => origFetch('/realm-catalog.json'),
+    '/api/realm/catalog': () => origFetch(here('realm-catalog.json')),
     '/api/realm/command': async (url, init) => {
       const b = JSON.parse(init.body);
       try {
@@ -252,7 +259,8 @@
       }
     },
 
-    // Meme images come from the app (/api/meme-media on Vercel); nothing to manage here.
+    // Meme images come from the app's server function; nothing to manage here.
+    '/api/meme-media': (url) => origFetch(`${API}/meme-media${url.search}`),
     '/api/meme-media/status': () => ({ providers: { imgflip: true, giphy: true, tenor: true }, rejected: {}, cached: 0, job: {} }),
     '/api/meme-media/prefetch': () => ({}),
     '/api/meme-media/stop': () => ({}),
@@ -276,7 +284,9 @@
     onChange: (fn) => changeHandlers.add(fn),
     user,
     hasOnline: () => !!sb,
-    overlayUrl: () => (overlayKey ? `${location.origin}/overlay?key=${overlayKey}` : ''),
+    overlayUrl: () => (overlayKey ? here(`overlay.html?key=${overlayKey}`) : ''),
+    // Inside Realm Explorer its own sign-in is used (same site, so the same session).
+    signInUrl: ENV.signInUrl || '',
     async rotateOverlayKey() {
       const r = await rpc('voice_gif_load', { p_rotate: true });
       leaveChannel();
@@ -287,13 +297,13 @@
     },
     async signInWith(provider) {
       await ready;
-      const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: `${location.origin}/` } });
+      const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: here('./') } });
       if (error) throw error;
     },
     async signInEmail(email, password, create = false) {
       await ready;
       const { data, error } = create
-        ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/` } })
+        ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: here('./') } })
         : await sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
       return create && !data.session ? 'Check your email to confirm your account, then sign in.' : '';

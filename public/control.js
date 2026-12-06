@@ -1307,7 +1307,7 @@ $('#lang').onchange = (e) => {
   if (listening) { try { rec.stop(); } catch {} } // onend restarts with new lang
   if (rec) rec.lang = config.lang;
 };
-$('#preview').src = '/overlay?preview=1';
+$('#preview').src = 'overlay.html?preview=1';
 
 loadConfig();
 loadGifList();

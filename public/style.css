@@ -45,6 +45,8 @@ label.slider input { grid-column: 1; } label.slider span { grid-column: 2; grid-
 .topbar { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
   padding: 12px 24px; background: rgba(13,15,20,.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .brand { font-size: 17px; }
+.home-link { display: block; color: var(--muted); font-size: 12px; text-decoration: none; white-space: nowrap; margin-top: 2px; }
+.home-link:hover { color: inherit; }
 .lights { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
 .top-actions { display: flex; gap: 8px; justify-content: flex-end; position: relative; }
 .menu { position: absolute; top: calc(100% + 8px); right: 0; min-width: 220px; display: flex; flex-direction: column; gap: 6px;

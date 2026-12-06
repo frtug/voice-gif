@@ -34,7 +34,9 @@ fs.writeFileSync(pub('library.json'), JSON.stringify(library));
 const total = library.reduce((n, c) => n + c.reactions.length, 0);
 
 // ---- Realm Explorer catalog ----
-fs.copyFileSync(path.join(root, 'db', 'realm-catalog.json'), pub('realm-catalog.json'));
+// (without "source", which is a folder path on the computer that ran the sync)
+const { source: _source, ...catalog } = readJSON(path.join(root, 'db', 'realm-catalog.json'), {});
+fs.writeFileSync(pub('realm-catalog.json'), JSON.stringify(catalog));
 
 // ---- default settings for new users ----
 const base = readJSON(path.join(root, 'config.json'), {});
@@ -43,6 +45,11 @@ const defaults = {
   sttEngine: 'hybrid', whisperBackend: 'local', localWhisperModel: 'onnx-community/whisper-tiny.en',
   whisperModel: '', claudeMode: 'off', aiProvider: 'claude', aiModels: {},
 };
+// A mistyped GIF link would only fail in every new user's browser: drop it (the emoji shows instead).
+const validGif = (g) => !g || /^(https?:\/\/|gifs\/|data:image\/)/.test(g);
+if (Array.isArray(defaults.triggers)) {
+  defaults.triggers = defaults.triggers.map((t) => (validGif(t.gif) ? t : { ...t, gif: '' }));
+}
 fs.mkdirSync(pub('app'), { recursive: true });
 fs.writeFileSync(pub('app', 'default-config.json'), JSON.stringify(defaults, null, 1));
 

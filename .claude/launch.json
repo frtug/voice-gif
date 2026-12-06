@@ -39,6 +39,15 @@
         "dev:web"
       ],
       "port": 3220
+    },
+    {
+      "name": "realm",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd ../server_dbd_map/realm-explorer && npm run dev -- --port 3230 --strictPort"
+      ],
+      "port": 3230
     }
   ]
 }
