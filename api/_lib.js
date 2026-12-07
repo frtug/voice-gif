@@ -2,8 +2,7 @@
 //
 // Env (Vercel → Settings → Environment Variables):
 //   SUPABASE_URL, SUPABASE_ANON_KEY       same project as Realm Explorer (public values)
-//   SUPABASE_SERVICE_ROLE_KEY             server only: reads users' saved AI keys
-//   GIPHY_API_KEY, TENOR_API_KEY          the app's meme image keys, shared by everyone
+//   SUPABASE_SERVICE_ROLE_KEY             server only: reads users' saved keys (AI, Groq, Tenor/GIPHY)
 
 const env = (k) => (process.env[k] || '').trim();
 const SUPABASE_URL = () => env('SUPABASE_URL').replace(/\/$/, '');

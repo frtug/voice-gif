@@ -119,14 +119,18 @@ create trigger on_voice_gif_settings_change
   after insert or update on public.voice_gif_settings
   for each row execute function public.voice_gif_broadcast();
 
--- ---------- personal AI keys ----------
+-- ---------- personal API keys (speech, AI, meme search) ----------
 create table if not exists public.voice_gif_secrets (
   user_id uuid not null references auth.users(id) on delete cascade,
-  provider text not null check (provider in ('groq', 'anthropic', 'gemini', 'nvidia')),
+  provider text not null,
   api_key text not null,
   updated_at timestamptz not null default now(),
   primary key (user_id, provider)
 );
+-- Re-runnable: the allowed list grows over time (tenor/giphy added for memes).
+alter table public.voice_gif_secrets drop constraint if exists voice_gif_secrets_provider_check;
+alter table public.voice_gif_secrets add constraint voice_gif_secrets_provider_check
+  check (provider in ('groq', 'anthropic', 'gemini', 'nvidia', 'tenor', 'giphy'));
 
 alter table public.voice_gif_secrets enable row level security;
 -- No policies at all: the browser can't read or write this table directly.
@@ -144,7 +148,7 @@ begin
   if uid is null then
     raise exception 'You must be signed in' using errcode = '42501';
   end if;
-  if p_provider not in ('groq', 'anthropic', 'gemini', 'nvidia') then
+  if p_provider not in ('groq', 'anthropic', 'gemini', 'nvidia', 'tenor', 'giphy') then
     raise exception 'Unknown provider: %', p_provider using errcode = '22023';
   end if;
   if coalesce(btrim(p_key), '') = '' then

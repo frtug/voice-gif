@@ -44,6 +44,8 @@ const defaults = {
   ...base,
   sttEngine: 'hybrid', whisperBackend: 'local', localWhisperModel: 'onnx-community/whisper-tiny.en',
   whisperModel: '', claudeMode: 'off', aiProvider: 'claude', aiModels: {},
+  // New accounts: map commands only; the rest are switches in Settings → General.
+  features: { map: true, chase: false, streak: false, festive: false, emojis: false, memes: false },
 };
 // A mistyped GIF link would only fail in every new user's browser: drop it (the emoji shows instead).
 const validGif = (g) => !g || /^(https?:\/\/|gifs\/|data:image\/)/.test(g);

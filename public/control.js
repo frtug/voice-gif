@@ -43,7 +43,13 @@ const lastFiredAt = new Map(); // triggerId -> timestamp (cooldown)
 // ---------- config ----------
 async function loadConfig() {
   config = await (await fetch('/api/config')).json();
+  if (!config || typeof config !== 'object' || config.error) config = {}; // never stop here: defaults below
+  config.triggers = Array.isArray(config.triggers) ? config.triggers : [];
+  config.volumeThreshold ||= 0.01;
+  config.lang ||= 'en-US';
   config.triggers.forEach((t, i) => { t.id ||= `t${Date.now()}${i}`; });
+  const loadError = window.VoiceGifApp?.loadError?.();
+  if (loadError) logEvent(`⚠ ${loadError}`);
   config.fit ||= 'contain';
   $('#threshold').value = config.volumeThreshold;
   $('#lang').value = config.lang;
@@ -57,9 +63,10 @@ async function loadConfig() {
   config.semanticMatch ??= true;
   config.semanticThreshold ||= 0.6;
   config.accuracyMode ||= 'precise';
-  config.realmCommands ??= true;
+  // What your voice controls. New accounts start with map commands only (Settings → General).
+  config.features = { ...FEATURE_DEFAULTS, ...(config.features || {}) };
+  renderFeatures();
   config.speakCommands ??= false;
-  $('#realmCommands').checked = config.realmCommands;
   $('#speakCommands').checked = config.speakCommands;
   loadRealm();
   config.aloneOnly ??= DEFAULT_ALONE;
@@ -117,6 +124,35 @@ async function loadLibrary() {
 // (your GIF wins; you gain its extra keywords, aliases, examples and caption).
 const DEFAULT_ALONE = ['chat', 'comment', 'mind', 'run', 'running', 'fast', 'love', 'win', 'cry', 'crying', 'hide', 'hiding'];
 const ALONE_MAX = 3; // "said alone" = a finished phrase of at most 3 words
+// ---------- voice features (Settings → General) ----------
+const FEATURE_DEFAULTS = { map: true, chase: false, streak: false, festive: false, emojis: false, memes: false };
+const COMMAND_FEATURES = ['map', 'chase', 'streak', 'festive'];
+const commandsOn = () => COMMAND_FEATURES.some((f) => config.features?.[f]);
+// Memes search Tenor / GIPHY with your own key, so they need one saved (Settings → Advanced).
+const hasMemeKey = () => { const k = window.VoiceGifApp?.secrets?.() || {}; return !window.VoiceGifApp || !!(k.tenor || k.giphy); };
+const memesOn = () => !!config.features?.memes && hasMemeKey();
+const categoryOn = (cat) => (cat.meme ? memesOn() : !!config.features?.emojis);
+function renderFeatures() {
+  if (!config?.features) return;
+  for (const cb of document.querySelectorAll('[data-feature]')) {
+    const f = cb.dataset.feature;
+    cb.checked = f === 'memes' ? memesOn() : !!config.features[f];
+    if (f === 'memes') cb.disabled = !hasMemeKey();
+  }
+  const hint = $('#memeKeyHint');
+  if (hint) hint.hidden = hasMemeKey();
+}
+for (const cb of document.querySelectorAll('[data-feature]')) {
+  cb.onchange = () => {
+    config.features[cb.dataset.feature] = cb.checked;
+    saveConfig();
+    buildTriggers();
+    renderLibrary();
+    loadRealm();
+  };
+}
+window.refreshFeatures = () => { renderFeatures(); if (config?.features) { buildTriggers(); loadRealm(); } };
+
 let aloneSet = new Set();
 function buildTriggers() {
   aloneSet = new Set((config.aloneOnly || []).map((w) => tokens(w).join(' ')).filter(Boolean));
@@ -128,7 +164,7 @@ function buildTriggers() {
 
   const lib = [];
   for (const cat of library) {
-    const enabled = config.useLibrary && !config.disabledCategories.includes(cat.category);
+    const enabled = config.useLibrary && categoryOn(cat) && !config.disabledCategories.includes(cat.category);
     for (const r of cat.reactions) {
       r._mergedInto = null;
       if (!enabled) continue;
@@ -832,7 +868,7 @@ async function loadRealm() {
     ]);
   } catch { realmInfo = { ready: false, missing: ['server'] }; }
   const el = $('#realmStatus');
-  if (!config.realmCommands) { el.textContent = 'commands: off'; el.className = 'pill'; return; }
+  if (!commandsOn()) { el.textContent = 'commands: off'; el.className = 'pill'; return; }
   el.textContent = realmInfo.ready ? `connected · ${realmCatalog.maps.length} maps · ${realmCatalog.killers.length} killers · ${(realmCatalog.festive || []).length} celebrations` : realmInfo.missing?.includes('sign-in') ? 'Realm Explorer: sign in' : `not connected: ${(realmInfo.missing || []).join(', ')}`;
   el.className = 'pill ' + (realmInfo.ready ? 'on' : 'bad');
 }
@@ -843,10 +879,11 @@ function realmLog(text, ok = true) {
 }
 // Returns true when `text` was a command (so it isn't also used for reactions).
 function handleCommand(text, source = 'voice') {
-  if (!config.realmCommands || !window.VoiceCommands) return false;
+  if (!commandsOn() || !window.VoiceCommands) return false;
   const cmd = VoiceCommands.parse(text, realmCatalog);
   if (!cmd) return false;
   if (cmd.error) { realmLog(`${cmd.error} (heard “${text.trim()}”)`, false); return true; }
+  if (!config.features[cmd.target]) { realmLog(`${cmd.label}: turned off (Settings → General)`, false); return true; }
   // Chrome and Whisper both hear the same sentence: run it once.
   const key = [cmd.target, cmd.action, cmd.arg, cmd.value].join('|');
   const now = performance.now();
@@ -893,7 +930,7 @@ function startRecognition() {
       const alts = Array.from(r, (a) => a.transcript);
       const key = `${recSession}:${i}`;
       // A command in progress ("map update to…") doesn't also trigger reactions.
-      const isCmd = config.realmCommands && window.VoiceCommands?.looksLikeCommand(text);
+      const isCmd = commandsOn() && window.VoiceCommands?.looksLikeCommand(text);
       if (r.isFinal && handleCommand(text, 'Chrome')) { keywordHitKeys.delete(key); continue; }
       if (!isCmd) checkKeywords(key, alts, 0, r.isFinal);
       if (r.isFinal) {
@@ -980,6 +1017,7 @@ if (tabChannel) tabChannel.onmessage = (e) => {
 };
 
 async function start() {
+  if (!config) { setStatus('loading your settings… press Start again in a moment'); return; }
   try {
     tabChannel?.postMessage('claim');
     recBackoff = 100;
@@ -988,8 +1026,14 @@ async function start() {
     startRecognition();
     $('#startBtn').textContent = 'Stop listening';
   } catch (err) {
-    setStatus('mic error: ' + err.message);
-    stop();
+    stop(); // first: stop() resets the status line
+    const msg = err.name === 'NotAllowedError' ? 'microphone blocked: click the 🔒 next to the address, allow Microphone, then press Start'
+      : err.name === 'NotFoundError' ? 'no microphone found: plug one in or pick it in your browser settings'
+        : err.name === 'NotReadableError' ? 'the microphone is busy in another app (OBS, Discord…): free it and press Start'
+          : 'mic error: ' + err.message;
+    setStatus(msg);
+    $('#status').className = 'pill bad';
+    logEvent(`⚠ ${msg}`);
   }
 }
 function stop() {
@@ -1212,7 +1256,7 @@ function renderLibrary() {
     grid.className = 'chips';
     for (const r of cat.reactions) {
       const chip = document.createElement('div');
-      chip.className = 'chip' + (on && config.useLibrary ? '' : ' off');
+      chip.className = 'chip' + (on && config.useLibrary && categoryOn(cat) ? '' : ' off');
       const kws = [...(r.keywords || []), ...(r.aliases || [])];
       chip.innerHTML = `<span class="em">${esc(r.emoji || '✨')}</span>
         <div class="txt"><b>${esc(r.caption || r.id)}</b>${r.gif ? ' <span class="hint">GIF</span>' : ''}${r.chat ? ` <span class="hint" title="Chat prompt: ${esc(r.chat)}">💬</span>` : ''}
@@ -1247,7 +1291,6 @@ $('#semThreshold').oninput = (e) => {
 };
 $('#semThreshold').onchange = () => saveConfig();
 $('#accuracyMode').onchange = (e) => { config.accuracyMode = e.target.value; saveConfig(); };
-$('#realmCommands').onchange = (e) => { config.realmCommands = e.target.checked; saveConfig(); loadRealm(); };
 $('#speakCommands').onchange = (e) => { config.speakCommands = e.target.checked; saveConfig(); };
 $('#realmTest').onkeydown = (e) => {
   if (e.key !== 'Enter' || !e.target.value.trim()) return;

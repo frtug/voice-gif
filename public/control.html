@@ -7,6 +7,7 @@
   <meta name="description" content="Talk on stream and Voice GIF shows the right GIF, meme or emoji in OBS. Speech runs in your browser.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
   <link rel="stylesheet" href="style.css">
+  <script>if (/[?&]embed=1\b/.test(location.search) && window.parent !== window) document.documentElement.classList.add('embedded');</script>
 </head>
 <body>
   <header class="topbar">
@@ -75,6 +76,16 @@
       <div class="panes">
         <!-- General -->
         <section class="pane" data-pane="general">
+          <h3>What your voice controls</h3>
+          <div class="checks features">
+            <label><input type="checkbox" data-feature="map"> 🗺️ Map updates</label>
+            <label><input type="checkbox" data-feature="chase"> ⏱️ Chase timer</label>
+            <label><input type="checkbox" data-feature="streak"> 💀 Killer streak</label>
+            <label><input type="checkbox" data-feature="festive"> 🎉 Celebration animations</label>
+            <label><input type="checkbox" data-feature="emojis"> 😀 Emoji reactions</label>
+            <label><input type="checkbox" data-feature="memes"> 🖼️ Memes</label>
+          </div>
+          <p class="hint" id="memeKeyHint" hidden>Memes need your own Tenor or GIPHY key: add one in <a href="#" data-goto="advanced">Advanced</a>.</p>
           <div class="field-grid">
             <label>Language <input id="lang" placeholder="en-US, en-IN, hi-IN…"></label>
             <label>Accuracy
@@ -183,7 +194,6 @@
         <section class="pane" data-pane="realm" hidden>
           <p class="hint">Say <i>“map update to Blood Lodge”</i>, <i>“chase timer start”</i>, <i>“killer streak Bubba plus one”</i> or <i>“celebration Christmas”</i> and <a href="https://dbd.cabon.in" target="_blank" rel="noreferrer">dbd.cabon.in</a> updates live, overlays included. Uses your sign-in: no key to paste.</p>
           <div class="checks">
-            <label><input type="checkbox" id="realmCommands"> Voice commands on</label>
             <label><input type="checkbox" id="speakCommands"> Say confirmations out loud</label>
           </div>
           <label class="stack">Test a command

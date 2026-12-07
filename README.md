@@ -12,7 +12,8 @@
   - a private OBS link
   - Realm Explorer voice commands (map, chase timer, killer streak, celebrations) with no control key
 - **Signed out,** the app still works, with settings kept in this browser.
-- **Meme images** use the app's GIPHY/Tenor keys on the server, shared by everyone.
+- **What your voice controls** (Settings → General): new accounts start with **map updates only**. Chase timer, killer streak, celebration animations, emoji reactions and memes are switches.
+- **Memes** need the user's own **Tenor or GIPHY key** (Settings → Advanced); the Memes switch unlocks once one is saved.
 - **Personal Groq / Claude / Gemini / NVIDIA keys** are optional. They're saved per account and only the server can read them (Settings → Advanced).
 
 | Piece | Where |
@@ -31,7 +32,7 @@ Realm Explorer serves this app at `/voice/` (🎙️ **Voice** in its header). I
 1. `node scripts/export-realm.mjs` builds this app and copies `public/` into `realm-explorer/public/voice/`. Run it after every change here, then commit in Realm Explorer.
 2. Realm Explorer runs the server functions itself (`src/server/voice-gif.ts`, `src/routes/api/voice/*`): `/api/voice/env`, `meme-media`, `stt`, `ai-classify`.
 3. **Supabase SQL editor:** run Realm Explorer's `supabase/voice_control.sql`, then this repo's `supabase/voice_gif.sql`.
-4. **Realm Explorer's Vercel project → Environment Variables:** `SUPABASE_SERVICE_ROLE_KEY` (server only), plus `GIPHY_API_KEY` and/or `TENOR_API_KEY`. The Supabase URL and anon key are Realm Explorer's own.
+4. **Realm Explorer's Vercel project → Environment Variables:** `SUPABASE_SERVICE_ROLE_KEY` (server only: reads each user's saved keys). The Supabase URL and anon key are Realm Explorer's own. No meme keys: each user adds their own.
 
 ### Deploy on its own (optional)
 1. **Supabase** (Realm Explorer's project) → SQL editor: run Realm Explorer's latest `supabase/voice_control.sql`, then this repo's `supabase/voice_gif.sql`. Both are safe to re-run.
@@ -42,7 +43,6 @@ Realm Explorer serves this app at `/voice/` (🎙️ **Voice** in its header). I
    - Environment variables:
      - `SUPABASE_URL`, `SUPABASE_ANON_KEY`: Realm Explorer's public values
      - `SUPABASE_SERVICE_ROLE_KEY`: server only; reads users' saved AI keys
-     - `GIPHY_API_KEY` and/or `TENOR_API_KEY`: meme images for everyone (Imgflip works without a key)
 4. Open the `*.vercel.app` URL, sign in, press **Copy** under the overlay, and paste the link into an OBS Browser Source (1920 × 1080).
 
 

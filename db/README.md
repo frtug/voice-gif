@@ -49,6 +49,6 @@ Packs in this folder:
 | 19 | chat slang and emotes: KEKW, copium, sheesh, no cap, aura, GOAT… | always on |
 | 20 | quick replies: yes, no, wait, nice, bye… (only when said alone) | always on |
 | 21 | feelings: proud, excited, tilted, cozy… | always on |
-| 22–29 | 1,282 memes: classic, reactions, movies & TV, gaming, viral, anime, desi, sports & life | category checkboxes |
+| 22–30 | 1,338 memes: classic, reactions, movies & TV, gaming, viral, anime, desi, sports & life, Dead by Daylight | category checkboxes |
 
 Matching words are reduced to their stem, so `subscribe` also matches "subscribed" and "subscribing", and `lag` matches "lagging".

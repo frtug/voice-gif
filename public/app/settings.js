@@ -10,7 +10,9 @@
   // ---------- pop-ups ----------
   const settings = $('#settings');
   const auth = $('#authDialog');
+  const embedded = document.documentElement.classList.contains('embedded');
   function openDialog(d) {
+    if (d === auth && embedded) { window.parent.postMessage({ type: 'voice-gif:sign-in' }, location.origin); return; }
     if (d === auth && app.signInUrl) { location.href = app.signInUrl; return; } // Realm Explorer signs you in
     if (!d.open) d.showModal();
   }
@@ -24,13 +26,14 @@
     try { localStorage.setItem('voice-gif:tab', name); } catch {}
   }
   $$('.tabs [role=tab]').forEach((t) => (t.onclick = () => showTab(t.dataset.tab)));
+  $$('[data-goto]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); showTab(a.dataset.goto); }));
   showTab(localStorage.getItem('voice-gif:tab') || 'general');
   $('#openSettings').onclick = () => openDialog(settings);
   $('#realmStatus').onclick = () => { showTab('realm'); openDialog(settings); };
   $('#realmStatus').style.cursor = 'pointer';
 
   // Inside Realm Explorer: a way back to the rest of the site.
-  if (app.signInUrl) {
+  if (app.signInUrl && !embedded) {
     const home = Object.assign(document.createElement('a'), { href: '/', className: 'home-link', textContent: '← Realm Archive' });
     $('.brand').append(home);
   }
@@ -151,6 +154,8 @@
     { id: 'anthropic', label: 'Claude', what: 'cloud meaning match', link: 'https://platform.claude.com/settings/keys' },
     { id: 'gemini', label: 'Gemini', what: 'cloud meaning match', link: 'https://aistudio.google.com/apikey' },
     { id: 'nvidia', label: 'NVIDIA', what: 'cloud meaning match', link: 'https://build.nvidia.com' },
+    { id: 'tenor', label: 'Tenor', what: 'meme pictures (or use GIPHY)', link: 'https://developers.google.com/tenor/guides/quickstart' },
+    { id: 'giphy', label: 'GIPHY', what: 'meme pictures (or use Tenor)', link: 'https://developers.giphy.com/dashboard/' },
   ];
   function renderKeys() {
     const root = $('#keys');
@@ -165,13 +170,14 @@
         <input type="password" placeholder="${saved[k.id] ? 'Replace key' : 'Paste key'}" autocomplete="off">
         <button class="small">Save</button>${saved[k.id] ? '<button class="small" data-remove>Remove</button>' : ''}`;
       const input = $('input', row);
-      $('button:not([data-remove])', row).onclick = async () => {
-        if (!input.value.trim()) return;
-        await app.setSecret(k.id, input.value.trim());
-        afterKeys();
+      const pill = $('.pill', row);
+      const save = async (value) => {
+        try { await app.setSecret(k.id, value); afterKeys(); }
+        catch (err) { pill.className = 'pill'; pill.textContent = `not saved: ${err.message}`; pill.title = err.message; }
       };
+      $('button:not([data-remove])', row).onclick = () => { if (input.value.trim()) save(input.value.trim()); };
       const rm = $('[data-remove]', row);
-      if (rm) rm.onclick = async () => { await app.setSecret(k.id, ''); afterKeys(); };
+      if (rm) rm.onclick = () => save('');
       root.append(row);
     }
   }
@@ -179,6 +185,7 @@
     renderKeys();
     if (typeof checkWhisperStatus === 'function') checkWhisperStatus();
     if (typeof checkClaudeStatus === 'function') checkClaudeStatus();
+    window.refreshFeatures?.(); // the Memes switch needs a Tenor or GIPHY key
   }
 
   // ---------- move from the desktop app ----------
@@ -210,6 +217,7 @@
   app.onChange(renderAccount);
   app.ready.then(() => {
     renderAccount();
+    window.refreshFeatures?.();
     // First visit while signed out: say hello once.
     if (!app.user() && app.hasOnline() && !app.signInUrl && !localStorage.getItem('voice-gif:welcomed')) {
       localStorage.setItem('voice-gif:welcomed', '1');

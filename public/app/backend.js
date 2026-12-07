@@ -5,7 +5,7 @@
 //   overlay state   → Supabase Realtime broadcast "voice-gif:<overlay key>" (+ the preview iframe)
 //   library, GIFs   → static files built by scripts/build-web.mjs, your uploads in Supabase Storage
 //   Realm Explorer  → voice_control_me() with your sign-in (no control key)
-//   meme images     → /api/meme-media (app keys, on Vercel)
+//   meme images     → /api/meme-media with your own Tenor / GIPHY key
 //   Groq / cloud AI → /api/stt and /api/ai-classify, only with your own saved key
 //
 // Load order: app/env.js → app/backend.js → control.js.
@@ -27,6 +27,7 @@
   let lastState = null;
   let currentConfig = null; // what the control page is using now (for the preview iframe)
   let secrets = {}; // { groq: '…abcd', anthropic: … }
+  let loadError = ''; // your saved settings couldn't be loaded: run on defaults, save nothing
   const changeHandlers = new Set();
   const emit = () => changeHandlers.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } });
 
@@ -52,19 +53,23 @@
       // Signing in or out swaps every setting: simplest and safest is a fresh start.
       if ((next?.user?.id || null) !== before) location.reload();
     });
-    if (session) await refreshSecrets();
+    // callRpc, not rpc: rpc waits for `ready`, and this IS `ready` (it would wait for itself forever).
+    if (session) await refreshSecrets(callRpc);
   })().catch((err) => console.error('Voice GIF: Supabase failed to load', err));
 
   async function rpc(name, args) {
     await ready;
+    return callRpc(name, args);
+  }
+  async function callRpc(name, args) {
     if (!sb) throw httpError(503, 'Online features are not available');
     const { data, error } = await sb.rpc(name, args);
     if (error) throw httpError(error.code === '42501' ? 401 : 400, error.message);
     return data;
   }
 
-  async function refreshSecrets() {
-    try { secrets = (await rpc('voice_gif_secret_status')) || {}; } catch { secrets = {}; }
+  async function refreshSecrets(call = rpc) {
+    try { secrets = (await call('voice_gif_secret_status')) || {}; } catch { secrets = {}; }
     return secrets;
   }
 
@@ -93,7 +98,14 @@
     await ready;
     const base = await defaults();
     if (!user()) return (currentConfig = { ...base, ...(readLocal() || {}) });
-    const r = await rpc('voice_gif_load', { p_rotate: false });
+    let r;
+    try {
+      r = await rpc('voice_gif_load', { p_rotate: false });
+    } catch (err) {
+      console.error('Voice GIF: could not load your settings', err);
+      loadError = `Your saved settings didn't load (${err.message}). Using defaults; changes aren't saved until you reload.`;
+      return (currentConfig = { ...base, ...(readLocal() || {}) });
+    }
     overlayKey = r.overlayKey;
     joinChannel();
     emit();
@@ -106,7 +118,7 @@
   async function saveConfig(cfg) {
     currentConfig = cfg;
     preview.postMessage({ type: 'config', config: cfg });
-    if (!user()) { writeLocal(cfg); return { ok: true, local: true }; }
+    if (!user() || loadError) { writeLocal(cfg); return { ok: true, local: true }; } // never overwrite what we couldn't read
     // Sliders and toggles save often: send at most one save per 600 ms.
     savePending = cfg;
     clearTimeout(saveTimer);
@@ -260,7 +272,8 @@
     },
 
     // Meme images come from the app's server function; nothing to manage here.
-    '/api/meme-media': (url) => origFetch(`${API}/meme-media${url.search}`),
+    // Searched with your own Tenor / GIPHY key (Settings → Advanced).
+    '/api/meme-media': (url) => callFunction(`${API}/meme-media`, Object.fromEntries(url.searchParams)),
     '/api/meme-media/status': () => ({ providers: { imgflip: true, giphy: true, tenor: true }, rejected: {}, cached: 0, job: {} }),
     '/api/meme-media/prefetch': () => ({}),
     '/api/meme-media/stop': () => ({}),
@@ -283,6 +296,7 @@
     ready,
     onChange: (fn) => changeHandlers.add(fn),
     user,
+    loadError: () => loadError,
     hasOnline: () => !!sb,
     overlayUrl: () => (overlayKey ? here(`overlay.html?key=${overlayKey}`) : ''),
     // Inside Realm Explorer its own sign-in is used (same site, so the same session).

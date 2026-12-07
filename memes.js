@@ -47,9 +47,9 @@ async function imgflipTemplates() {
   return imgflip;
 }
 
-async function searchGiphy(q) {
+async function searchGiphy(q, key = giphyKey()) {
   const u = new URL('https://api.giphy.com/v1/gifs/search');
-  u.search = new URLSearchParams({ api_key: giphyKey(), q, limit: '1', rating: RATING, lang: 'en' });
+  u.search = new URLSearchParams({ api_key: key, q, limit: '1', rating: RATING, lang: 'en' });
   const r = await fetch(u, { signal: AbortSignal.timeout(8000) });
   if (!r.ok) { keyRejected('giphy', r.status); const e = new Error(`GIPHY ${r.status}`); e.status = r.status; throw e; }
   const g = (await r.json()).data?.[0];
@@ -57,9 +57,9 @@ async function searchGiphy(q) {
   return (im.downsized_medium || im.fixed_height || im.original || {}).url || '';
 }
 
-async function searchTenor(q) {
+async function searchTenor(q, key = tenorKey()) {
   const u = new URL('https://tenor.googleapis.com/v2/search');
-  u.search = new URLSearchParams({ key: tenorKey(), q, limit: '1', media_filter: 'gif,mediumgif',
+  u.search = new URLSearchParams({ key, q, limit: '1', media_filter: 'gif,mediumgif',
     contentfilter: RATING === 'g' ? 'high' : 'medium', client_key: 'voice-gif' });
   const r = await fetch(u, { signal: AbortSignal.timeout(8000) });
   if (!r.ok) { keyRejected('tenor', r.status); const e = new Error(`Tenor ${r.status}`); e.status = r.status; throw e; }
@@ -68,7 +68,9 @@ async function searchTenor(q) {
 }
 
 // meme: { id, search, imgflip } → { url, source } ('' when nothing found / no provider)
-async function resolve(meme) {
+// keys: { giphy, tenor } — a user's own keys (hosted app); without them, .env is used.
+async function resolve(meme, keys) {
+  if (keys) return resolveWithKeys(meme, keys);
   const key = meme.id;
   if (cache[key]?.url) return cache[key];
   let url = '', source = '';
@@ -83,6 +85,19 @@ async function resolve(meme) {
   cache[key] = out; // also remember "nothing found", so we don't search again
   save();
   return out;
+}
+
+// Hosted app: Imgflip, then the user's own GIPHY / Tenor key. Not written to the cache file.
+async function resolveWithKeys(meme, { giphy = '', tenor = '' }) {
+  if (cache[meme.id]?.url) return cache[meme.id];
+  let url = '', source = '';
+  if (meme.imgflip) {
+    try { url = (await imgflipTemplates()).get(norm(meme.imgflip)) || ''; if (url) source = 'imgflip'; } catch {}
+  }
+  const q = meme.search || '';
+  if (!url && q && giphy) { try { url = await searchGiphy(q, giphy); source = url ? 'giphy' : ''; } catch {} }
+  if (!url && q && tenor) { try { url = await searchTenor(q, tenor); source = url ? 'tenor' : ''; } catch {} }
+  return { url, source };
 }
 
 function cached(id) { return cache[id]?.url || ''; }
